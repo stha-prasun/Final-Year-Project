@@ -61,9 +61,11 @@ npm run dev
 
 This starts all three apps together:
 
-- Backend: <http://localhost:3000>
+- Backend: <http://localhost:8000>
 - Frontend: <http://localhost:5173>
-- Dashboard: <http://localhost:5174>
+- Dashboard: <http://localhost:3000>
+
+Ports are configurable via each app's `.env` file (see `.env.example`).
 
 ### Run an app individually
 
