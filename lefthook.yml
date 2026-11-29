@@ -1,0 +1,17 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome-format
+      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: npx biome format --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck-frontend
+      root: "Frontend/"
+      run: npx tsc -b
+    - name: typecheck-backend
+      root: "Backend/"
+      run: npx tsc --noEmit -p tsconfig.json
