@@ -1,0 +1,16 @@
+# <type>(<optional scope>): <short summary>
+#
+# Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+# Scope examples: backend, frontend, api, ui, deps
+#
+# Body (optional) — explain what and why, not how.
+# Wrap lines at ~72 characters.
+#
+#
+# Footer (optional) — breaking changes, issue references.
+# BREAKING CHANGE: <description>
+# Closes #<issue-number>
+#
+# ---
+# Write the summary in the imperative mood, lowercase, no trailing period.
+# Example: feat(api): add user authentication endpoint
