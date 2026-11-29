@@ -36,7 +36,7 @@
   },
   "overrides": [
     {
-      "includes": ["Frontend/**"],
+      "includes": ["Frontend/**", "Dashboard/**"],
       "javascript": {
         "formatter": {
           "semicolons": "asNeeded"

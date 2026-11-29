@@ -9,13 +9,14 @@
 
 A full-stack web application built as a final year project at **Islington College**.
 
-> **Status:** early development. This repository currently contains the project scaffold (NestJS backend + React/Vite frontend) and the developer tooling around it.
+> **Status:** early development. This repository currently contains the project scaffold (NestJS backend, React/Vite frontend and dashboard) and the developer tooling around it.
 
 ## Tech stack
 
 | Layer      | Technology                 |
 | ---------- | -------------------------- |
 | Frontend   | React 19, TypeScript, Vite |
+| Dashboard  | React 19, TypeScript, Vite |
 | Backend    | NestJS 11, TypeScript      |
 | Formatting | Biome (formatter)          |
 | Linting    | ESLint                     |
@@ -27,7 +28,8 @@ A full-stack web application built as a final year project at **Islington Colleg
 ```text
 .
 ├── Backend/          # NestJS API
-├── Frontend/         # React + Vite single-page app
+├── Frontend/         # React + Vite public single-page app
+├── Dashboard/        # React + Vite dashboard app
 ├── docs/             # Architecture, API, database and setup notes
 ├── biome.json        # Formatter configuration
 ├── lefthook.yml      # Git hooks (pre-commit / pre-push)
@@ -48,6 +50,7 @@ A full-stack web application built as a final year project at **Islington Colleg
 npm install
 npm --prefix Backend install
 npm --prefix Frontend install
+npm --prefix Dashboard install
 ```
 
 ### Run everything
@@ -56,33 +59,35 @@ npm --prefix Frontend install
 npm run dev
 ```
 
-This starts both apps together:
+This starts all three apps together:
 
 - Backend: <http://localhost:3000>
 - Frontend: <http://localhost:5173>
+- Dashboard: <http://localhost:5174>
 
 ### Run an app individually
 
 ```bash
 npm --prefix Backend run start:dev
 npm --prefix Frontend run dev
+npm --prefix Dashboard run dev
 ```
 
 ## Scripts
 
-| Command                | Description                         |
-| ---------------------- | ----------------------------------- |
-| `npm run dev`          | Start backend and frontend together |
-| `npm run build`        | Build both apps for production      |
-| `npm run lint`         | Lint both apps                      |
-| `npm run test`         | Run backend tests                   |
-| `npm run format`       | Format the repository with Biome    |
-| `npm run format:check` | Check formatting without writing    |
+| Command                | Description                      |
+| ---------------------- | -------------------------------- |
+| `npm run dev`          | Start all apps together          |
+| `npm run build`        | Build all apps for production    |
+| `npm run lint`         | Lint all apps                    |
+| `npm run test`         | Run backend tests                |
+| `npm run format`       | Format the repository with Biome |
+| `npm run format:check` | Check formatting without writing |
 
 Git hooks are installed automatically by `npm install` via Lefthook:
 
 - **pre-commit** — formats staged JS/TS/JSON/CSS files.
-- **pre-push** — type-checks both apps.
+- **pre-push** — type-checks all apps.
 
 ## Documentation
 

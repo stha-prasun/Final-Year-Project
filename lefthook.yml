@@ -15,3 +15,6 @@ pre-push:
     - name: typecheck-backend
       root: "Backend/"
       run: npx tsc --noEmit -p tsconfig.json
+    - name: typecheck-dashboard
+      root: "Dashboard/"
+      run: npx tsc -b
