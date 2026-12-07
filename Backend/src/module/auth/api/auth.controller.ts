@@ -1,6 +1,7 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
+import { ApiLogin } from './auth.swagger.js';
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_MS,
@@ -11,6 +12,7 @@ import { LoginDto } from './dto/login.dto.js';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @ApiLogin()
   @Post('login')
   async login(
     @Body() dto: LoginDto,
