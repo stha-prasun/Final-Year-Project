@@ -29,7 +29,7 @@ This document is a plan only. No implementation has been applied yet.
 | `DATABASE_URL`   | Yes      | App + seed   | Existing requirement.          |
 | `ADMIN_EMAIL`    | Yes      | Seed + boot  | Unique key for the upsert.     |
 | `ADMIN_PASSWORD` | Yes      | Seed + boot  | Hashed with bcrypt before save.|
-| `ADMIN_NAME`     | No       | Seed         | Defaults to `Administrator`.   |
+| `ADMIN_NAME`     | No       | Seed         | Defaults to `Admin`.   |
 | `PORT`           | No       | App          | Defaults to `8000`.            |
 
 > Note: Because the app must not start when these are missing, every runtime
@@ -120,15 +120,18 @@ Register the seed command:
 ```ts
 migrations: {
   path: 'prisma/migrations',
-  seed: 'ts-node --transpile-only prisma/seed.ts',
+  seed: 'tsx prisma/seed.ts',
 }
 ```
 
-`--transpile-only` avoids type friction from Prisma's generated TypeScript client.
+`tsx` is used instead of `ts-node` because the generated Prisma client is
+TypeScript that imports its own files with `.js` specifiers; `tsx` resolves
+those correctly at runtime.
 
 ### 5. `Backend/package.json`
 
 - Add `bcryptjs` to `dependencies` (latest v3 ships its own types).
+- Add `tsx` to `devDependencies` (seed runner).
 - Add script: `"db:seed": "prisma db seed"`.
 
 ### 6. `Backend/.env.example`
@@ -137,7 +140,7 @@ Document the new variables:
 
 ```dotenv
 ADMIN_EMAIL="admin@example.com"
-ADMIN_NAME="Administrator"
+ADMIN_NAME="Admin"
 ADMIN_PASSWORD="change-me"
 ```
 
