@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validate } from './config/env.validation.js';
+import { CommonModule } from './common/common.module.js';
 import { PrismaModule } from './module/prisma/prisma.module.js';
 import { AuthModule } from './module/auth/api/auth.module.js';
 
@@ -10,6 +11,7 @@ import { AuthModule } from './module/auth/api/auth.module.js';
       isGlobal: true,
       validate,
     }),
+    CommonModule,
     PrismaModule,
     AuthModule,
   ],
