@@ -24,13 +24,13 @@ This document is a plan only. No implementation has been applied yet.
 
 ## Environment Variables
 
-| Variable         | Required | Used by      | Notes                          |
-| ---------------- | -------- | ------------ | ------------------------------ |
-| `DATABASE_URL`   | Yes      | App + seed   | Existing requirement.          |
-| `ADMIN_EMAIL`    | Yes      | Seed + boot  | Unique key for the upsert.     |
-| `ADMIN_PASSWORD` | Yes      | Seed + boot  | Hashed with bcrypt before save.|
-| `ADMIN_NAME`     | No       | Seed         | Defaults to `Admin`.   |
-| `PORT`           | No       | App          | Defaults to `8000`.            |
+| Variable         | Required | Used by     | Notes                           |
+| ---------------- | -------- | ----------- | ------------------------------- |
+| `DATABASE_URL`   | Yes      | App + seed  | Existing requirement.           |
+| `ADMIN_EMAIL`    | Yes      | Seed + boot | Unique key for the upsert.      |
+| `ADMIN_PASSWORD` | Yes      | Seed + boot | Hashed with bcrypt before save. |
+| `ADMIN_NAME`     | No       | Seed        | Defaults to `Admin`.            |
+| `PORT`           | No       | App         | Defaults to `8000`.             |
 
 > Note: Because the app must not start when these are missing, every runtime
 > environment (dev, docker, prod) must define `ADMIN_EMAIL` and `ADMIN_PASSWORD`.

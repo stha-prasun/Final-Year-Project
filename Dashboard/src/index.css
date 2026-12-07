@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1f2b26;
+  --color-sage: #aec4b8;
+  --color-marker: #fac461;
+  --color-blush: #fbc498;
+}
+
+.border-band {
+  background-color: #1f2b26;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpolygon points='14,3 25,14 14,25 3,14' fill='%23FAC461'/%3E%3Cpolygon points='14,9 19,14 14,19 9,14' fill='%231F2B26'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  background-position: center;
+}
