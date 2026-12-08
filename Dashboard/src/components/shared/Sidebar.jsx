@@ -1,13 +1,22 @@
+import { Link, useLocation } from 'react-router-dom'
+
 const NAV_ITEMS = [
-  { label: 'Home', href: '/dashboard', active: true },
-  { label: 'Navbar', href: '#' },
-  { label: 'Pages', href: '#' },
-  { label: 'Content', href: '#' },
-  { label: 'Media', href: '#' },
-  { label: 'Settings', href: '#' },
+  { label: 'Home', to: '/dashboard' },
+  { label: 'Navbar', to: '/navbar' },
+  { label: 'Pages' },
+  { label: 'Content' },
+  { label: 'Media' },
+  { label: 'Settings' },
 ]
 
+const activeClass =
+  'nav-active flex items-center gap-3 whitespace-nowrap px-3 py-2 font-semibold text-marker'
+const idleClass =
+  'px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker'
+
 const Sidebar = () => {
+  const { pathname } = useLocation()
+
   return (
     <div className="flex flex-col lg:sticky lg:top-0 lg:h-screen lg:flex-row">
       <aside className="flex flex-col bg-ink text-sage lg:w-60">
@@ -27,20 +36,29 @@ const Sidebar = () => {
           aria-label="Main"
           className="flex gap-1 overflow-x-auto px-4 py-4 lg:mt-6 lg:flex-1 lg:flex-col lg:overflow-visible lg:px-3"
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              aria-current={item.active ? 'page' : undefined}
-              className={
-                item.active
-                  ? 'nav-active flex items-center gap-3 whitespace-nowrap px-3 py-2 font-semibold text-marker'
-                  : 'px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker'
-              }
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = item.to === pathname
+            const className = isActive ? activeClass : idleClass
+
+            if (item.to) {
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={className}
+                >
+                  {item.label}
+                </Link>
+              )
+            }
+
+            return (
+              <a key={item.label} href="#" className={className}>
+                {item.label}
+              </a>
+            )
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 border-t border-sage/30 px-6 py-5 lg:flex">
