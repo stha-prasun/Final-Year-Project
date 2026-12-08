@@ -23,3 +23,56 @@ model User {
 
   @@map("users")
 }
+
+enum NavbarItemType {
+  LINK
+  DROPDOWN
+  BUTTON
+}
+
+model Navbar {
+  id        String       @id @default("main")
+  brand     String       @default("Tvashta")
+  logo      String       @default("")
+  align     String       @default("flex-end")
+  bg        String       @default("#ffffff")
+  fg        String       @default("#1f2b26")
+  accent    String       @default("#fac461")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  items     NavbarItem[]
+
+  @@map("navbars")
+}
+
+model NavbarItem {
+  id        String            @id @default(uuid())
+  navbarId  String
+  clientId  Int
+  type      NavbarItemType
+  label     String
+  url       String?
+  sortOrder Int
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  navbar    Navbar            @relation(fields: [navbarId], references: [id], onDelete: Cascade)
+  children  NavbarItemChild[]
+
+  @@unique([navbarId, clientId])
+  @@index([navbarId, sortOrder])
+  @@map("navbar_items")
+}
+
+model NavbarItemChild {
+  id        String     @id @default(uuid())
+  itemId    String
+  label     String
+  url       String
+  sortOrder Int
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  item      NavbarItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, sortOrder])
+  @@map("navbar_item_children")
+}

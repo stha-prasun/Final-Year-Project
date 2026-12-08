@@ -7,6 +7,7 @@ import {
   ACCESS_TOKEN_TTL,
   AUTH_REPOSITORY,
 } from './constants/auth.constants.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { AuthRepository } from './repository/auth.repository.js';
 
 @Module({
@@ -24,10 +25,12 @@ import { AuthRepository } from './repository/auth.repository.js';
   controllers: [AuthController],
   providers: [
     AuthService,
+    JwtAuthGuard,
     {
       provide: AUTH_REPOSITORY,
       useClass: AuthRepository,
     },
   ],
+  exports: [JwtModule, JwtAuthGuard],
 })
 export class AuthModule {}
