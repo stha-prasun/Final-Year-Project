@@ -8,4 +8,5 @@ export const AUTH_REPOSITORY = Symbol('AUTH_REPOSITORY');
 
 export const AUTH_MESSAGES = {
   INVALID_CREDENTIALS: 'Invalid email or password',
+  LOGIN_SUCCESS: 'Signed in successfully',
 } as const;

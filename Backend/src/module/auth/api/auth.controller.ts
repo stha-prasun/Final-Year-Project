@@ -5,6 +5,7 @@ import { ApiLogin } from './auth.swagger.js';
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_MS,
+  AUTH_MESSAGES,
 } from './constants/auth.constants.js';
 import { LoginDto } from './dto/login.dto.js';
 
@@ -31,6 +32,10 @@ export class AuthController {
       path: '/',
     });
 
-    return { user };
+    return {
+      success: true,
+      message: AUTH_MESSAGES.LOGIN_SUCCESS,
+      loggedInUser: user,
+    };
   }
 }

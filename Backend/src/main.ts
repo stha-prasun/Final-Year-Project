@@ -14,6 +14,15 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.setGlobalPrefix('api/v1');
 
+  const frontendUrls = (
+    process.env.FRONTEND_URLS ?? 'http://localhost:3000,http://localhost:5173'
+  )
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean);
+
+  app.enableCors({ origin: frontendUrls, credentials: true });
+
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Final Year Project API')
     .setDescription('Backend API documentation')

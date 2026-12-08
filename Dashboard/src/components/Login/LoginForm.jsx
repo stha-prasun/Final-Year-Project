@@ -1,13 +1,19 @@
 import { useState } from 'react'
+import axios from 'axios'
+import toast from 'react-hot-toast'
+import { useAppDispatch } from '../../redux/hooks'
+import { setLoggedInUser } from '../../redux/slices/userSlice'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const LoginForm = () => {
+  const dispatch = useAppDispatch()
+  const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -23,16 +29,23 @@ const LoginForm = () => {
       return
     }
 
-    setSubmitting(true)
-
     try {
-      // TODO: replace this with the real authentication request.
-      await new Promise((resolve) => setTimeout(resolve, 800))
-      console.log('Signed in as', email.trim())
-    } catch {
-      setError('Something went wrong. Try again.')
-    } finally {
-      setSubmitting(false)
+      const res = await axios.post(
+        `${API_ENDPOINT}/auth/login`,
+        { email: email.trim(), password },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          withCredentials: true,
+        },
+      )
+
+      if (res.data.success) {
+        setPassword('')
+        toast.success(res.data.message)
+        dispatch(setLoggedInUser(res.data.loggedInUser))
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Login failed')
     }
   }
 
@@ -99,10 +112,9 @@ const LoginForm = () => {
 
         <button
           type="submit"
-          disabled={submitting}
-          className="w-full border-2 border-ink bg-marker px-4 py-3.5 text-base font-semibold text-ink transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60"
+          className="w-full border-2 border-ink bg-marker px-4 py-3.5 text-base font-semibold text-ink transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          {submitting ? 'Signing in…' : 'Sign in'}
+          Sign in
         </button>
       </form>
     </>
