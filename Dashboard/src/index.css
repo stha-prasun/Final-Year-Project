@@ -2,10 +2,21 @@
 
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rozha One", serif;
+  --font-hind: "Hind", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #1f2b26;
   --color-sage: #aec4b8;
   --color-marker: #fac461;
   --color-blush: #fbc498;
+}
+
+.nav-active::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #fac461;
+  transform: rotate(45deg);
+  flex: none;
 }
 
 .border-band {
