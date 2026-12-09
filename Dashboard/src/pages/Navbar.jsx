@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import axios from 'axios'
+import toast from 'react-hot-toast'
 import AddPanel from '../components/Navbar/AddPanel.jsx'
 import BrandStylePanel from '../components/Navbar/BrandStylePanel.jsx'
 import Inspector from '../components/Navbar/Inspector.jsx'
@@ -30,10 +32,56 @@ const INITIAL_SETTINGS = {
 }
 
 const Navbar = () => {
+  const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
   const [settings, setSettings] = useState(INITIAL_SETTINGS)
   const [selectedId, setSelectedId] = useState(null)
   const [drag, setDrag] = useState(null)
+  const [saving, setSaving] = useState(false)
   const nextId = useRef(6)
+
+  useEffect(() => {
+    let active = true
+
+    const loadNavbar = async () => {
+      try {
+        const res = await axios.get(`${API_ENDPOINT}/navbar`)
+        if (!active || !res.data?.success) return
+
+        const navbar = res.data.navbar
+        setSettings(navbar)
+        nextId.current =
+          navbar.items.reduce((max, item) => Math.max(max, item.id), 0) + 1
+      } catch (error) {
+        toast.error(error.response?.data?.message || 'Could not load navbar')
+      }
+    }
+
+    loadNavbar()
+
+    return () => {
+      active = false
+    }
+  }, [API_ENDPOINT])
+
+  const saveNavbar = async () => {
+    setSaving(true)
+
+    try {
+      const res = await axios.put(`${API_ENDPOINT}/navbar`, settings, {
+        headers: { 'Content-Type': 'application/json' },
+        withCredentials: true,
+      })
+
+      if (res.data.success) {
+        toast.success(res.data.message)
+        if (res.data.navbar) setSettings(res.data.navbar)
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not save navbar')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const selectedItem =
     settings.items.find((item) => item.id === selectedId) ?? null
@@ -161,13 +209,23 @@ const Navbar = () => {
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
-        <header>
-          <h1 className="font-display text-5xl leading-tight sm:text-6xl">
-            Navbar
-          </h1>
-          <p className="mt-2 max-w-md">
-            Build the menu at the top of every page. Changes preview live.
-          </p>
+        <header className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="font-display text-5xl leading-tight sm:text-6xl">
+              Navbar
+            </h1>
+            <p className="mt-2 max-w-md">
+              Build the menu at the top of every page. Changes preview live.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={saveNavbar}
+            disabled={saving}
+            className="border-2 border-ink bg-marker px-5 py-3 font-semibold transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {saving ? 'Saving…' : 'Save navbar'}
+          </button>
         </header>
 
         <div className="mt-10 grid gap-10 xl:grid-cols-[19rem_minmax(0,1fr)]">
