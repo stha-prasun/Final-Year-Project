@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 const NAV_ITEMS = [
   { label: 'Home', to: '/dashboard' },
   { label: 'Navbar', to: '/navbar' },
+  { label: 'Page Builder', to: '/page-builder' },
   { label: 'Pages' },
   { label: 'Content' },
   { label: 'Media' },

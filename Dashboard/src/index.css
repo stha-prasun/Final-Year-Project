@@ -25,3 +25,34 @@
   background-size: 28px 28px;
   background-position: center;
 }
+
+.page-canvas {
+  position: relative;
+  width: 900px;
+  height: 560px;
+  flex: none;
+  overflow: hidden;
+  background-color: #ffffff;
+  background-image: radial-gradient(
+    rgba(31, 43, 38, 0.22) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+.canvas-element {
+  position: absolute;
+  cursor: move;
+  user-select: none;
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+}
+
+.canvas-element:hover {
+  outline-color: rgba(31, 43, 38, 0.45);
+}
+
+.canvas-element.selected {
+  outline: 2px solid #1f2b26;
+  outline-offset: 3px;
+}
