@@ -21,9 +21,9 @@ const DEFAULT_NAVBAR = {
   fg: '#1F2B26',
   accent: '#FAC461',
   items: [
-    { type: NavbarItemType.LINK, label: 'Home', url: '/', kids: [] },
+    { type: NavbarItemType.link, label: 'Home', url: '/', kids: [] },
     {
-      type: NavbarItemType.DROPDOWN,
+      type: NavbarItemType.drop,
       label: 'Menu',
       url: null,
       kids: [
@@ -31,10 +31,10 @@ const DEFAULT_NAVBAR = {
         { label: 'Pastries', url: '/menu/pastries' },
       ],
     },
-    { type: NavbarItemType.LINK, label: 'About', url: '/about', kids: [] },
-    { type: NavbarItemType.LINK, label: 'Gallery', url: '/gallery', kids: [] },
+    { type: NavbarItemType.link, label: 'About', url: '/about', kids: [] },
+    { type: NavbarItemType.link, label: 'Gallery', url: '/gallery', kids: [] },
     {
-      type: NavbarItemType.BUTTON,
+      type: NavbarItemType.btn,
       label: 'Contact',
       url: '/contact',
       kids: [],

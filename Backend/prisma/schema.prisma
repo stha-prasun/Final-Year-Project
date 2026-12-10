@@ -25,9 +25,9 @@ model User {
 }
 
 enum NavbarItemType {
-  LINK
-  DROPDOWN
-  BUTTON
+  link
+  drop
+  btn
 }
 
 model Navbar {
