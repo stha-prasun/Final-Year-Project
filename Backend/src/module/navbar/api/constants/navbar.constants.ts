@@ -35,17 +35,18 @@ export const DEFAULT_NAVBAR: NavbarEntity = {
   fg: '#1F2B26',
   accent: '#FAC461',
   items: [
-    { type: 'link', label: 'Home', url: '/' },
+    { type: 'link', label: 'Home', sortOrder: 0, url: '/' },
     {
       type: 'drop',
       label: 'Menu',
+      sortOrder: 1,
       kids: [
         { label: 'Coffee', url: '/menu/coffee' },
         { label: 'Pastries', url: '/menu/pastries' },
       ],
     },
-    { type: 'link', label: 'About', url: '/about' },
-    { type: 'link', label: 'Gallery', url: '/gallery' },
-    { type: 'btn', label: 'Contact', url: '/contact' },
+    { type: 'link', label: 'About', sortOrder: 2, url: '/about' },
+    { type: 'link', label: 'Gallery', sortOrder: 3, url: '/gallery' },
+    { type: 'btn', label: 'Contact', sortOrder: 4, url: '/contact' },
   ],
 };

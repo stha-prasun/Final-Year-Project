@@ -4,7 +4,9 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsInt,
   MaxLength,
+  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -26,6 +28,10 @@ export class NavbarItemDto {
   @IsNonEmptyString()
   @MaxLength(NAVBAR_MAX_LABEL_LENGTH)
   label!: string;
+
+  @IsInt()
+  @Min(0)
+  sortOrder!: number;
 
   @ValidateIf((item: NavbarItemDto) => item.type !== 'drop')
   @IsSafeNavUrl()

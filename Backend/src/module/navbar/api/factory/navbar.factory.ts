@@ -39,6 +39,7 @@ export class NavbarFactory {
           return {
             type,
             label: item.label,
+            sortOrder: item.sortOrder,
             kids: item.children.map((kid) => ({
               label: kid.label,
               url: kid.url,
@@ -49,6 +50,7 @@ export class NavbarFactory {
         return {
           type,
           label: item.label,
+          sortOrder: item.sortOrder,
           url: item.url ?? undefined,
         };
       }),
@@ -66,6 +68,7 @@ export class NavbarFactory {
       items: dto.items.map((item) => ({
         type: API_TO_PRISMA[item.type],
         label: trim(item.label),
+        sortOrder: item.sortOrder,
         url: item.type === 'drop' ? null : (item.url ?? ''),
         kids:
           item.type === 'drop'

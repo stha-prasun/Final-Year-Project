@@ -53,14 +53,14 @@ export class NavbarRepository implements NavbarRepositoryContract {
         where: { navbarId: NAVBAR_SINGLETON_ID },
       });
 
-      for (const [index, item] of input.items.entries()) {
+      for (const item of input.items) {
         await tx.navbarItem.create({
           data: {
             navbarId: NAVBAR_SINGLETON_ID,
             type: item.type,
             label: item.label,
             url: item.url,
-            sortOrder: index,
+            sortOrder: item.sortOrder,
             children:
               item.kids.length > 0
                 ? {

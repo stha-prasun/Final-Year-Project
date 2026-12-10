@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsIn,
   IsOptional,
@@ -43,6 +44,9 @@ export class UpdateNavbarDto {
 
   @IsArray()
   @ArrayMaxSize(NAVBAR_MAX_ITEMS)
+  @ArrayUnique((item: NavbarItemDto) => item.sortOrder, {
+    message: 'sortOrder values must be unique',
+  })
   @ValidateNested({ each: true })
   @Type(() => NavbarItemDto)
   items!: NavbarItemDto[];

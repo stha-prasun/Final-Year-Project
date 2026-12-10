@@ -8,6 +8,7 @@ export class NavbarChildEntity {
 export class NavbarItemEntity {
   type!: NavbarItemType;
   label!: string;
+  sortOrder!: number;
   url?: string;
   kids?: NavbarChildEntity[];
 }

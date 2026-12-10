@@ -18,6 +18,7 @@ export interface NavbarWriteItem {
   type: PrismaNavbarItemType;
   label: string;
   url: string | null;
+  sortOrder: number;
   kids: NavbarWriteChild[];
 }
 

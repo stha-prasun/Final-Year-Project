@@ -17,10 +17,11 @@ const childSchema = {
 
 const itemSchema = {
   type: 'object',
-  required: ['type', 'label'],
+  required: ['type', 'label', 'sortOrder'],
   properties: {
     type: { type: 'string', enum: ['link', 'drop', 'btn'] },
     label: { type: 'string', example: 'Home' },
+    sortOrder: { type: 'integer', example: 0 },
     url: { type: 'string', example: '/' },
     kids: { type: 'array', items: childSchema },
   },

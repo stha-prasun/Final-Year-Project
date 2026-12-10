@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import AddPanel from '../components/Navbar/AddPanel.jsx'
 import BrandStylePanel from '../components/Navbar/BrandStylePanel.jsx'
-import Inspector from '../components/Navbar/Inspector.jsx'
+import ItemList from '../components/Navbar/ItemList.jsx'
 import NavbarPreview from '../components/Navbar/NavbarPreview.jsx'
 import Sidebar from '../components/shared/Sidebar.jsx'
 
@@ -15,33 +14,36 @@ const INITIAL_SETTINGS = {
   fg: '#1F2B26',
   accent: '#FAC461',
   items: [
-    { id: 1, type: 'link', label: 'Home', url: '/' },
+    { id: 1, type: 'link', label: 'Home', url: '/', sortOrder: 0 },
     {
       id: 2,
       type: 'drop',
       label: 'Menu',
+      sortOrder: 1,
       kids: [
         { label: 'Coffee', url: '/menu/coffee' },
         { label: 'Pastries', url: '/menu/pastries' },
       ],
     },
-    { id: 3, type: 'link', label: 'About', url: '/about' },
-    { id: 4, type: 'link', label: 'Gallery', url: '/gallery' },
-    { id: 5, type: 'btn', label: 'Contact', url: '/contact' },
+    { id: 3, type: 'link', label: 'About', url: '/about', sortOrder: 2 },
+    { id: 4, type: 'link', label: 'Gallery', url: '/gallery', sortOrder: 3 },
+    { id: 5, type: 'btn', label: 'Contact', url: '/contact', sortOrder: 4 },
   ],
 }
 
 const normalize = (data) => ({
   ...data,
-  items: data.items.map((item, index) => ({ ...item, id: index + 1 })),
+  items: data.items.map((item, index) => ({
+    ...item,
+    id: index + 1,
+    sortOrder: item.sortOrder ?? index,
+  })),
 })
 
 const Navbar = () => {
   const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
   const [navbar, setNavbar] = useState(INITIAL_SETTINGS)
   const [originalNavbar, setOriginalNavbar] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const [drag, setDrag] = useState(null)
   const [saving, setSaving] = useState(false)
   const nextId = useRef(6)
 
@@ -70,6 +72,13 @@ const Navbar = () => {
   }, [API_ENDPOINT])
 
   const saveNavbar = async () => {
+    const orders = navbar.items.map((item) => item.sortOrder)
+
+    if (new Set(orders).size !== orders.length) {
+      toast.error('Sort order values must be unique')
+      return
+    }
+
     setSaving(true)
 
     try {
@@ -100,26 +109,51 @@ const Navbar = () => {
     return res.data.url
   }
 
-  const selectedItem =
-    navbar.items.find((item) => item.id === selectedId) ?? null
-
   const updateSettings = (patch) =>
     setNavbar((current) => ({ ...current, ...patch }))
 
-  const updateItem = (patch) => {
+  const updateItem = (id, patch) =>
     setNavbar((current) => ({
       ...current,
-      items: current.items.map((item) =>
-        item.id === selectedId ? { ...item, ...patch } : item,
-      ),
+      items: current.items.map((item) => {
+        if (item.id !== id) return item
+        const next = { ...item, ...patch }
+        if (next.type === 'drop' && !next.kids) {
+          next.kids = [{ label: 'New item', url: '#' }]
+        }
+        return next
+      }),
     }))
+
+  const deleteItem = (id) =>
+    setNavbar((current) => ({
+      ...current,
+      items: current.items.filter((item) => item.id !== id),
+    }))
+
+  const addItem = () => {
+    const maxOrder = navbar.items.reduce(
+      (max, item) => Math.max(max, item.sortOrder ?? 0),
+      -1,
+    )
+
+    const item = {
+      id: nextId.current,
+      type: 'link',
+      label: 'New link',
+      url: '#',
+      sortOrder: maxOrder + 1,
+    }
+    nextId.current += 1
+
+    setNavbar((current) => ({ ...current, items: [...current.items, item] }))
   }
 
-  const updateKid = (index, patch) => {
+  const updateKid = (itemId, index, patch) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
-        item.id === selectedId
+        item.id === itemId
           ? {
               ...item,
               kids: item.kids.map((kid, kidIndex) =>
@@ -129,24 +163,25 @@ const Navbar = () => {
           : item,
       ),
     }))
-  }
 
-  const addKid = () => {
+  const addKid = (itemId) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
-        item.id === selectedId
-          ? { ...item, kids: [...item.kids, { label: 'New item', url: '#' }] }
+        item.id === itemId
+          ? {
+              ...item,
+              kids: [...(item.kids ?? []), { label: 'New item', url: '#' }],
+            }
           : item,
       ),
     }))
-  }
 
-  const removeKid = (index) => {
+  const removeKid = (itemId, index) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
-        item.id === selectedId
+        item.id === itemId
           ? {
               ...item,
               kids: item.kids.filter((_, kidIndex) => kidIndex !== index),
@@ -154,72 +189,6 @@ const Navbar = () => {
           : item,
       ),
     }))
-  }
-
-  const addItem = (type, at = navbar.items.length) => {
-    const id = nextId.current
-    nextId.current += 1
-
-    const item = {
-      id,
-      type,
-      label: { link: 'New link', drop: 'New menu', btn: 'Sign up' }[type],
-    }
-    if (type === 'drop') {
-      item.kids = [{ label: 'First item', url: '#' }]
-    } else {
-      item.url = '#'
-    }
-
-    setNavbar((current) => {
-      const items = [...current.items]
-      const index = Math.min(Math.max(at, 0), items.length)
-      items.splice(index, 0, item)
-      return { ...current, items }
-    })
-    setSelectedId(id)
-  }
-
-  const moveSelected = (delta) => {
-    setNavbar((current) => {
-      const index = current.items.findIndex((item) => item.id === selectedId)
-      const to = index + delta
-      if (index === -1 || to < 0 || to >= current.items.length) return current
-
-      const items = [...current.items]
-      const [moved] = items.splice(index, 1)
-      items.splice(to, 0, moved)
-      return { ...current, items }
-    })
-  }
-
-  const deleteSelected = () => {
-    setNavbar((current) => ({
-      ...current,
-      items: current.items.filter((item) => item.id !== selectedId),
-    }))
-    setSelectedId(null)
-  }
-
-  const handleDrop = (at) => {
-    if (!drag) return
-
-    if (drag.type) {
-      addItem(drag.type, at)
-    } else {
-      setNavbar((current) => {
-        const from = current.items.findIndex((item) => item.id === drag.id)
-        if (from === -1) return current
-
-        const items = [...current.items]
-        const [moved] = items.splice(from, 1)
-        items.splice(from < at ? at - 1 : at, 0, moved)
-        return { ...current, items }
-      })
-    }
-
-    setDrag(null)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:flex-row">
@@ -245,34 +214,35 @@ const Navbar = () => {
           </button>
         </header>
 
-        <div className="mt-10 grid gap-10 xl:grid-cols-[19rem_minmax(0,1fr)]">
-          <NavbarPreview
-            settings={navbar}
-            selectedId={selectedId}
-            drag={drag}
-            onSelect={setSelectedId}
-            onDragStartItem={(id) => setDrag({ id })}
-            onDragEnd={() => setDrag(null)}
-            onDrop={handleDrop}
-          />
+        <section aria-labelledby="preview-h" className="mt-10">
+          <div className="flex items-baseline justify-between border-b-4 border-ink pb-2">
+            <h2 id="preview-h" className="font-display text-2xl">
+              Preview
+            </h2>
+            <span className="text-sm">
+              {navbar.items.length}{' '}
+              {navbar.items.length === 1 ? 'item' : 'items'}
+            </span>
+          </div>
+          <div className="mt-4">
+            <NavbarPreview settings={navbar} />
+          </div>
+        </section>
 
-          <div className="min-w-0 space-y-6 xl:order-first">
-            <AddPanel
-              onAdd={(type) => addItem(type)}
-              onDragStart={setDrag}
-              onDragEnd={() => setDrag(null)}
-            />
-
-            <Inspector
-              item={selectedItem}
+        <div className="mt-12 grid gap-10 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <ItemList
+              items={navbar.items}
+              onAdd={addItem}
               onUpdate={updateItem}
+              onDelete={deleteItem}
               onUpdateKid={updateKid}
               onAddKid={addKid}
               onRemoveKid={removeKid}
-              onMove={moveSelected}
-              onDelete={deleteSelected}
             />
+          </div>
 
+          <div className="min-w-0">
             <BrandStylePanel
               settings={navbar}
               onChange={updateSettings}

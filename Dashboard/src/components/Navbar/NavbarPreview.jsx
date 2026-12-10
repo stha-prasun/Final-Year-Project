@@ -1,8 +1,3 @@
-import { useState } from 'react'
-
-const safeUrl = (value) =>
-  /^\s*(javascript|data|vbscript):/i.test(value || '') ? '#' : value
-
 const readable = (hex) => {
   const value = Number.parseInt(hex.slice(1), 16)
   const r = (value >> 16) & 255
@@ -24,91 +19,32 @@ const buildCss = ({ bg, fg, accent, align }) => `
 .nb-preview .nb a:hover,.nb-preview .nb summary:hover{text-decoration:underline}
 `
 
-const NavbarPreview = ({
-  settings,
-  selectedId,
-  drag,
-  onSelect,
-  onDragStartItem,
-  onDragEnd,
-  onDrop,
-}) => {
-  const [over, setOver] = useState(false)
-
-  const handleDrop = (event) => {
-    event.preventDefault()
-    setOver(false)
-    if (!drag) return
-
-    const li = event.target.closest('li[data-id]')
-    let at = settings.items.length
-    if (li) {
-      const rect = li.getBoundingClientRect()
-      const index = settings.items.findIndex(
-        (item) => item.id === Number(li.dataset.id),
-      )
-      at = index + (event.clientX > rect.left + rect.width / 2 ? 1 : 0)
-    }
-
-    onDrop(at)
-  }
+const NavbarPreview = ({ settings }) => {
+  const items = [...settings.items].sort(
+    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+  )
 
   return (
     <div className="min-w-0">
       <style>{buildCss(settings)}</style>
-      <p className="text-sm">
-        Click an item to edit it. Drag items to reorder them.
-      </p>
 
-      <div
-        className={`nb-preview mx-auto mt-4 min-h-[22rem] border-2 bg-white/40 ${
-          over ? 'border-solid bg-marker/35' : 'border-dashed border-ink'
-        }`}
-        onDragOver={(event) => {
-          if (drag) {
-            event.preventDefault()
-            setOver(true)
-          }
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={handleDrop}
-      >
+      <div className="nb-preview border-2 border-ink bg-white">
         <nav className="nb">
-          <a
-            className="nb-brand"
-            href="#"
-            onClick={(event) => event.preventDefault()}
-          >
+          <a className="nb-brand" onClick={(event) => event.preventDefault()}>
             {settings.logo ? <img src={settings.logo} alt="" /> : null}
             <span>{settings.brand}</span>
           </a>
 
           <ul>
-            {settings.items.map((item) => (
-              <li
-                key={item.id}
-                data-id={item.id}
-                draggable
-                onClick={() => onSelect(item.id)}
-                onDragStart={(event) => {
-                  event.dataTransfer.setData('text', 'x')
-                  onDragStartItem(item.id)
-                }}
-                onDragEnd={onDragEnd}
-                className={`cursor-grab rounded-md border border-dashed ${
-                  selectedId === item.id
-                    ? 'border-ink'
-                    : 'border-transparent hover:border-ink/40'
-                }`}
-              >
+            {items.map((item) => (
+              <li key={item.id}>
                 {item.type === 'drop' ? (
                   <details>
                     <summary>{item.label} ▾</summary>
                     <div>
-                      {item.kids.map((kid, index) => (
+                      {(item.kids ?? []).map((kid, index) => (
                         <a
                           key={index}
-                          href={safeUrl(kid.url)}
                           onClick={(event) => event.preventDefault()}
                         >
                           {kid.label}
@@ -119,7 +55,6 @@ const NavbarPreview = ({
                 ) : (
                   <a
                     className={item.type === 'btn' ? 'nb-btn' : undefined}
-                    href={safeUrl(item.url)}
                     onClick={(event) => event.preventDefault()}
                   >
                     {item.label}

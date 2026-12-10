@@ -40,7 +40,7 @@ const BrandStylePanel = ({ settings, onChange, onUploadLogo }) => {
   }
 
   return (
-    <section className="bg-blush p-5">
+    <section className="border-2 border-ink p-5">
       <h2 className="font-display text-xl">Logo and style</h2>
 
       <label className="mt-3 block text-sm font-semibold">
