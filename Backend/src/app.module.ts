@@ -5,6 +5,7 @@ import { CommonModule } from './common/common.module.js';
 import { PrismaModule } from './module/prisma/prisma.module.js';
 import { AuthModule } from './module/auth/api/auth.module.js';
 import { NavbarModule } from './module/navbar/api/navbar.module.js';
+import { UploadModule } from './module/upload/api/upload.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { NavbarModule } from './module/navbar/api/navbar.module.js';
     PrismaModule,
     AuthModule,
     NavbarModule,
+    UploadModule,
   ],
 })
 export class AppModule {}

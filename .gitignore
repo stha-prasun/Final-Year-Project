@@ -28,6 +28,7 @@ coverage/
 # NestJS
 /uploads/
 /tmp/
+Backend/uploads/
 
 # IDE / OS
 .vscode/*
