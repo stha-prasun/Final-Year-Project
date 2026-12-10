@@ -57,7 +57,6 @@ export class NavbarRepository implements NavbarRepositoryContract {
         await tx.navbarItem.create({
           data: {
             navbarId: NAVBAR_SINGLETON_ID,
-            clientId: item.clientId,
             type: item.type,
             label: item.label,
             url: item.url,

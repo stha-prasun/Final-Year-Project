@@ -17,9 +17,8 @@ const childSchema = {
 
 const itemSchema = {
   type: 'object',
-  required: ['id', 'type', 'label'],
+  required: ['type', 'label'],
   properties: {
-    id: { type: 'number', example: 1 },
     type: { type: 'string', enum: ['link', 'drop', 'btn'] },
     label: { type: 'string', example: 'Home' },
     url: { type: 'string', example: '/' },

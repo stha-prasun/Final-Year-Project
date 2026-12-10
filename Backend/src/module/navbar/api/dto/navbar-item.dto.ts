@@ -4,9 +4,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
-  IsInt,
   MaxLength,
-  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -22,10 +20,6 @@ import type { NavbarItemType } from '../entities/navbar.entity.js';
 import { NavbarItemChildDto } from './navbar-item-child.dto.js';
 
 export class NavbarItemDto {
-  @IsInt()
-  @Min(1)
-  id!: number;
-
   @IsIn([...NAVBAR_ITEM_TYPES])
   type!: NavbarItemType;
 

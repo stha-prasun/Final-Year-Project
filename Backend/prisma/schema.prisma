@@ -48,7 +48,6 @@ model Navbar {
 model NavbarItem {
   id        String            @id @default(uuid())
   navbarId  String
-  clientId  Int
   type      NavbarItemType
   label     String
   url       String?
@@ -58,7 +57,6 @@ model NavbarItem {
   navbar    Navbar            @relation(fields: [navbarId], references: [id], onDelete: Cascade)
   children  NavbarItemChild[]
 
-  @@unique([navbarId, clientId])
   @@index([navbarId, sortOrder])
   @@map("navbar_items")
 }

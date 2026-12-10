@@ -6,7 +6,6 @@ export class NavbarChildEntity {
 }
 
 export class NavbarItemEntity {
-  id!: number;
   type!: NavbarItemType;
   label!: string;
   url?: string;

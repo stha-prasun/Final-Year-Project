@@ -37,7 +37,6 @@ export class NavbarFactory {
 
         if (type === 'drop') {
           return {
-            id: item.clientId,
             type,
             label: item.label,
             kids: item.children.map((kid) => ({
@@ -48,7 +47,6 @@ export class NavbarFactory {
         }
 
         return {
-          id: item.clientId,
           type,
           label: item.label,
           url: item.url ?? undefined,
@@ -66,7 +64,6 @@ export class NavbarFactory {
       fg: dto.fg,
       accent: dto.accent,
       items: dto.items.map((item) => ({
-        clientId: item.id,
         type: API_TO_PRISMA[item.type],
         label: trim(item.label),
         url: item.type === 'drop' ? null : (item.url ?? ''),

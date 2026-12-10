@@ -15,7 +15,6 @@ export interface NavbarWriteChild {
 }
 
 export interface NavbarWriteItem {
-  clientId: number;
   type: PrismaNavbarItemType;
   label: string;
   url: string | null;

@@ -31,9 +31,15 @@ const INITIAL_SETTINGS = {
   ],
 }
 
+const normalize = (data) => ({
+  ...data,
+  items: data.items.map((item, index) => ({ ...item, id: index + 1 })),
+})
+
 const Navbar = () => {
   const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
-  const [settings, setSettings] = useState(INITIAL_SETTINGS)
+  const [navbar, setNavbar] = useState(INITIAL_SETTINGS)
+  const [originalNavbar, setOriginalNavbar] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [drag, setDrag] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -47,10 +53,10 @@ const Navbar = () => {
         const res = await axios.get(`${API_ENDPOINT}/navbar`)
         if (!active || !res.data?.success) return
 
-        const navbar = res.data.navbar
-        setSettings(navbar)
-        nextId.current =
-          navbar.items.reduce((max, item) => Math.max(max, item.id), 0) + 1
+        const data = normalize(res.data.navbar)
+        setNavbar(data)
+        setOriginalNavbar(data)
+        nextId.current = data.items.length + 1
       } catch (error) {
         toast.error(error.response?.data?.message || 'Could not load navbar')
       }
@@ -67,14 +73,14 @@ const Navbar = () => {
     setSaving(true)
 
     try {
-      const res = await axios.put(`${API_ENDPOINT}/navbar`, settings, {
+      const res = await axios.put(`${API_ENDPOINT}/navbar`, navbar, {
         headers: { 'Content-Type': 'application/json' },
         withCredentials: true,
       })
 
       if (res.data.success) {
         toast.success(res.data.message)
-        if (res.data.navbar) setSettings(res.data.navbar)
+        setOriginalNavbar(navbar)
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not save navbar')
@@ -95,13 +101,13 @@ const Navbar = () => {
   }
 
   const selectedItem =
-    settings.items.find((item) => item.id === selectedId) ?? null
+    navbar.items.find((item) => item.id === selectedId) ?? null
 
   const updateSettings = (patch) =>
-    setSettings((current) => ({ ...current, ...patch }))
+    setNavbar((current) => ({ ...current, ...patch }))
 
   const updateItem = (patch) => {
-    setSettings((current) => ({
+    setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === selectedId ? { ...item, ...patch } : item,
@@ -110,7 +116,7 @@ const Navbar = () => {
   }
 
   const updateKid = (index, patch) => {
-    setSettings((current) => ({
+    setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === selectedId
@@ -126,7 +132,7 @@ const Navbar = () => {
   }
 
   const addKid = () => {
-    setSettings((current) => ({
+    setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === selectedId
@@ -137,7 +143,7 @@ const Navbar = () => {
   }
 
   const removeKid = (index) => {
-    setSettings((current) => ({
+    setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === selectedId
@@ -150,7 +156,7 @@ const Navbar = () => {
     }))
   }
 
-  const addItem = (type, at = settings.items.length) => {
+  const addItem = (type, at = navbar.items.length) => {
     const id = nextId.current
     nextId.current += 1
 
@@ -165,7 +171,7 @@ const Navbar = () => {
       item.url = '#'
     }
 
-    setSettings((current) => {
+    setNavbar((current) => {
       const items = [...current.items]
       const index = Math.min(Math.max(at, 0), items.length)
       items.splice(index, 0, item)
@@ -175,7 +181,7 @@ const Navbar = () => {
   }
 
   const moveSelected = (delta) => {
-    setSettings((current) => {
+    setNavbar((current) => {
       const index = current.items.findIndex((item) => item.id === selectedId)
       const to = index + delta
       if (index === -1 || to < 0 || to >= current.items.length) return current
@@ -188,7 +194,7 @@ const Navbar = () => {
   }
 
   const deleteSelected = () => {
-    setSettings((current) => ({
+    setNavbar((current) => ({
       ...current,
       items: current.items.filter((item) => item.id !== selectedId),
     }))
@@ -201,7 +207,7 @@ const Navbar = () => {
     if (drag.type) {
       addItem(drag.type, at)
     } else {
-      setSettings((current) => {
+      setNavbar((current) => {
         const from = current.items.findIndex((item) => item.id === drag.id)
         if (from === -1) return current
 
@@ -241,7 +247,7 @@ const Navbar = () => {
 
         <div className="mt-10 grid gap-10 xl:grid-cols-[19rem_minmax(0,1fr)]">
           <NavbarPreview
-            settings={settings}
+            settings={navbar}
             selectedId={selectedId}
             drag={drag}
             onSelect={setSelectedId}
@@ -268,7 +274,7 @@ const Navbar = () => {
             />
 
             <BrandStylePanel
-              settings={settings}
+              settings={navbar}
               onChange={updateSettings}
               onUploadLogo={uploadLogo}
             />

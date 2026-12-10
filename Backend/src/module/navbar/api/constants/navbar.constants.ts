@@ -35,9 +35,8 @@ export const DEFAULT_NAVBAR: NavbarEntity = {
   fg: '#1F2B26',
   accent: '#FAC461',
   items: [
-    { id: 1, type: 'link', label: 'Home', url: '/' },
+    { type: 'link', label: 'Home', url: '/' },
     {
-      id: 2,
       type: 'drop',
       label: 'Menu',
       kids: [
@@ -45,8 +44,8 @@ export const DEFAULT_NAVBAR: NavbarEntity = {
         { label: 'Pastries', url: '/menu/pastries' },
       ],
     },
-    { id: 3, type: 'link', label: 'About', url: '/about' },
-    { id: 4, type: 'link', label: 'Gallery', url: '/gallery' },
-    { id: 5, type: 'btn', label: 'Contact', url: '/contact' },
+    { type: 'link', label: 'About', url: '/about' },
+    { type: 'link', label: 'Gallery', url: '/gallery' },
+    { type: 'btn', label: 'Contact', url: '/contact' },
   ],
 };

@@ -37,7 +37,7 @@ src/module/navbar/
 ## Storage
 
 - `Navbar` is a singleton row with the fixed id `"main"`.
-- `NavbarItem` keeps the builder's numeric id in `clientId` and its position in `sortOrder`.
+- `NavbarItem` stores its display order in `sortOrder` (array position, written on save).
 - `NavbarItemChild` stores dropdown children, ordered by `sortOrder`.
 - `PUT` upserts the header, deletes the existing items (children cascade), and recreates the items and children inside one transaction. The stored order matches the payload order.
 
@@ -47,7 +47,7 @@ src/module/navbar/
 - `align` is one of `flex-start`, `center`, `flex-end`.
 - Colors must be six-digit hex values.
 - URLs are checked by `IsSafeNavUrl`, which rejects `javascript:`, `data:`, and `vbscript:` schemes.
-- Item ids must be unique; dropdowns need at least one child.
+- Dropdowns need at least one child.
 
 ## Auth
 

@@ -1,13 +1,46 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
-import { PrismaClient, Role } from '../generated/prisma/client.js';
+import {
+  PrismaClient,
+  Role,
+  NavbarItemType,
+} from '../generated/prisma/client.js';
 
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
   'ADMIN_EMAIL',
   'ADMIN_PASSWORD',
 ] as const;
+
+const DEFAULT_NAVBAR = {
+  brand: 'Tvashta',
+  logo: '',
+  align: 'flex-end',
+  bg: '#ffffff',
+  fg: '#1F2B26',
+  accent: '#FAC461',
+  items: [
+    { type: NavbarItemType.LINK, label: 'Home', url: '/', kids: [] },
+    {
+      type: NavbarItemType.DROPDOWN,
+      label: 'Menu',
+      url: null,
+      kids: [
+        { label: 'Coffee', url: '/menu/coffee' },
+        { label: 'Pastries', url: '/menu/pastries' },
+      ],
+    },
+    { type: NavbarItemType.LINK, label: 'About', url: '/about', kids: [] },
+    { type: NavbarItemType.LINK, label: 'Gallery', url: '/gallery', kids: [] },
+    {
+      type: NavbarItemType.BUTTON,
+      label: 'Contact',
+      url: '/contact',
+      kids: [],
+    },
+  ],
+} as const;
 
 function getRequiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -46,6 +79,42 @@ async function main(): Promise<void> {
     console.log(
       `${existing ? 'Updated' : 'Created'} admin user: ${admin.email}`,
     );
+
+    const existingNavbar = await prisma.navbar.findUnique({
+      where: { id: 'main' },
+    });
+
+    if (existingNavbar) {
+      console.log('Default navbar already exists, skipped');
+    } else {
+      await prisma.navbar.create({
+        data: {
+          id: 'main',
+          brand: DEFAULT_NAVBAR.brand,
+          logo: DEFAULT_NAVBAR.logo,
+          align: DEFAULT_NAVBAR.align,
+          bg: DEFAULT_NAVBAR.bg,
+          fg: DEFAULT_NAVBAR.fg,
+          accent: DEFAULT_NAVBAR.accent,
+          items: {
+            create: DEFAULT_NAVBAR.items.map((item, index) => ({
+              type: item.type,
+              label: item.label,
+              url: item.url,
+              sortOrder: index,
+              children: {
+                create: item.kids.map((kid, kidIndex) => ({
+                  label: kid.label,
+                  url: kid.url,
+                  sortOrder: kidIndex,
+                })),
+              },
+            })),
+          },
+        },
+      });
+      console.log('Created default navbar');
+    }
   } finally {
     await prisma.$disconnect();
   }
