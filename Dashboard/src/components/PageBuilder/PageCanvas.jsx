@@ -1,6 +1,6 @@
 const STYLES = {
   heading:
-    'flex items-center text-4xl font-bold leading-tight tracking-tight text-ink',
+    'flex items-center text-5xl font-bold leading-tight tracking-tight text-ink',
   text: 'flex items-center text-lg text-ink',
   button:
     'flex items-center justify-center border-2 border-ink bg-marker px-4 text-base font-semibold text-ink',
@@ -11,6 +11,7 @@ const STYLES = {
 
 const PageCanvas = ({
   canvasRef,
+  canvas,
   elements,
   selectedId,
   onSelect,
@@ -23,6 +24,7 @@ const PageCanvas = ({
     <div
       ref={canvasRef}
       className="page-canvas mx-auto"
+      style={{ width: `${canvas.width}px`, height: `${canvas.height}px` }}
       onClick={onDeselect}
       onDragOver={onDragOver}
       onDrop={onDrop}
