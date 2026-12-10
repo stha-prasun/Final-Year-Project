@@ -83,6 +83,17 @@ const Navbar = () => {
     }
   }
 
+  const uploadLogo = async (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    const res = await axios.post(`${API_ENDPOINT}/uploads/image`, formData, {
+      withCredentials: true,
+    })
+
+    return res.data.url
+  }
+
   const selectedItem =
     settings.items.find((item) => item.id === selectedId) ?? null
 
@@ -256,7 +267,11 @@ const Navbar = () => {
               onDelete={deleteSelected}
             />
 
-            <BrandStylePanel settings={settings} onChange={updateSettings} />
+            <BrandStylePanel
+              settings={settings}
+              onChange={updateSettings}
+              onUploadLogo={uploadLogo}
+            />
           </div>
         </div>
       </main>

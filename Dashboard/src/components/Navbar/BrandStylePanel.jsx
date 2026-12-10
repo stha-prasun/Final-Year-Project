@@ -1,17 +1,37 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 
 const FIELD =
   'border-0 border-b-2 border-ink/40 bg-transparent px-0 py-1.5 text-base font-normal focus:border-ink focus:bg-white/40 focus:outline-none'
 
-const BrandStylePanel = ({ settings, onChange }) => {
-  const fileRef = useRef(null)
+const MAX_LOGO_BYTES = 10 * 1024 * 1024
+const LOGO_TYPES = 'image/jpeg,image/png,image/webp'
 
-  const handleFile = (event) => {
+const BrandStylePanel = ({ settings, onChange, onUploadLogo }) => {
+  const fileRef = useRef(null)
+  const [uploading, setUploading] = useState(false)
+
+  const handleFile = async (event) => {
     const file = event.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => onChange({ logo: reader.result })
-    reader.readAsDataURL(file)
+
+    if (file.size > MAX_LOGO_BYTES) {
+      toast.error('Image must be 10 MB or smaller')
+      event.target.value = ''
+      return
+    }
+
+    setUploading(true)
+    try {
+      const url = await onUploadLogo(file)
+      onChange({ logo: url })
+      toast.success('Logo uploaded')
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not upload logo')
+    } finally {
+      setUploading(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
   }
 
   const removeLogo = () => {
@@ -37,11 +57,17 @@ const BrandStylePanel = ({ settings, onChange }) => {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept={LOGO_TYPES}
           onChange={handleFile}
-          className="mt-1 block w-full text-sm font-normal file:mr-3 file:cursor-pointer file:border-2 file:border-ink file:bg-transparent file:px-3 file:py-1 file:font-semibold file:text-ink hover:file:bg-marker"
+          disabled={uploading}
+          className="mt-1 block w-full text-sm font-normal file:mr-3 file:cursor-pointer file:border-2 file:border-ink file:bg-transparent file:px-3 file:py-1 file:font-semibold file:text-ink hover:file:bg-marker disabled:cursor-not-allowed disabled:opacity-60"
         />
       </label>
+      {uploading ? (
+        <p role="status" className="mt-2 text-sm font-semibold">
+          Uploading…
+        </p>
+      ) : null}
       <button
         type="button"
         onClick={removeLogo}
