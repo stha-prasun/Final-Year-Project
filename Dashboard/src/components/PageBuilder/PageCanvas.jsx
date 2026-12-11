@@ -9,6 +9,27 @@ const STYLES = {
     'flex items-center justify-center border-2 border-ink bg-sage text-base text-ink',
 }
 
+const elementStyle = (element) => {
+  const style = element.style || {}
+
+  return {
+    left: `${element.x}px`,
+    top: `${element.y}px`,
+    width: `${element.width}px`,
+    minHeight: `${element.height}px`,
+    ...(style.bg ? { backgroundColor: style.bg } : {}),
+    ...(style.color ? { color: style.color } : {}),
+    ...(style.borderColor ? { borderColor: style.borderColor } : {}),
+    ...(style.borderWidth != null
+      ? {
+          borderWidth: `${style.borderWidth}px`,
+          borderStyle: element.type === 'box' ? 'dashed' : 'solid',
+        }
+      : {}),
+    ...(style.radius != null ? { borderRadius: `${style.radius}px` } : {}),
+  }
+}
+
 const PageCanvas = ({
   canvasRef,
   canvas,
@@ -18,13 +39,17 @@ const PageCanvas = ({
   onDeselect,
   onDragOver,
   onDrop,
-  onElementMouseDown,
+  onElementPointerDown,
 }) => {
   return (
     <div
       ref={canvasRef}
       className="page-canvas mx-auto"
-      style={{ width: `${canvas.width}px`, height: `${canvas.height}px` }}
+      style={{
+        width: `${canvas.width}px`,
+        height: `${canvas.height}px`,
+        backgroundColor: canvas.background || '#FFFFFF',
+      }}
       onClick={onDeselect}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -35,17 +60,12 @@ const PageCanvas = ({
           className={`canvas-element ${STYLES[element.type]} ${
             selectedId === element.id ? 'selected' : ''
           }`}
-          style={{
-            left: `${element.x}px`,
-            top: `${element.y}px`,
-            width: `${element.width}px`,
-            minHeight: `${element.height}px`,
-          }}
+          style={elementStyle(element)}
           onClick={(event) => {
             event.stopPropagation()
             onSelect(element.id)
           }}
-          onMouseDown={(event) => onElementMouseDown(element.id, event)}
+          onPointerDown={(event) => onElementPointerDown(element.id, event)}
         >
           {element.text}
         </div>

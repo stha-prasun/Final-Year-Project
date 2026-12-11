@@ -2,9 +2,9 @@ import { Link, useLocation } from 'react-router-dom'
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/dashboard' },
+  { label: 'Pages', to: '/pages', matches: ['/pages', '/page-builder'] },
   { label: 'Navbar', to: '/navbar' },
-  { label: 'Page Builder', to: '/page-builder' },
-  { label: 'Pages' },
+  { label: 'Components' },
   { label: 'Content' },
   { label: 'Media' },
   { label: 'Settings' },
@@ -38,7 +38,9 @@ const Sidebar = () => {
           className="flex gap-1 overflow-x-auto px-4 py-4 lg:mt-6 lg:flex-1 lg:flex-col lg:overflow-visible lg:px-3"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive = item.to === pathname
+            const isActive = item.matches
+              ? item.matches.some((path) => pathname.startsWith(path))
+              : item.to === pathname
             const className = isActive ? activeClass : idleClass
 
             if (item.to) {

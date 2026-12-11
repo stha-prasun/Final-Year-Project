@@ -8,6 +8,8 @@
   --color-sage: #aec4b8;
   --color-marker: #fac461;
   --color-blush: #fbc498;
+  --color-paper: #f3eee3;
+  --color-danger: #8a1c1c;
 }
 
 .nav-active::before {
@@ -38,12 +40,14 @@
     transparent 1px
   );
   background-size: 16px 16px;
+  outline: 2px solid #1f2b26;
 }
 
 .canvas-element {
   position: absolute;
   cursor: move;
   user-select: none;
+  touch-action: none;
   outline: 1px dashed transparent;
   outline-offset: 3px;
 }

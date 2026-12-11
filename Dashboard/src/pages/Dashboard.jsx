@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import ContinueCard from '../components/Dashboard/ContinueCard.jsx'
 import Sidebar from '../components/shared/Sidebar.jsx'
 
@@ -37,12 +38,12 @@ const Dashboard = () => {
               Your pages and content, all in one place.
             </p>
           </div>
-          <a
-            href="#"
+          <Link
+            to="/pages"
             className="border-2 border-ink bg-marker px-5 py-3 font-semibold transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Add a page
-          </a>
+          </Link>
         </header>
 
         <div className="mt-10 grid gap-10 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -54,12 +55,12 @@ const Dashboard = () => {
                 <h2 id="pages-h" className="font-display text-2xl">
                   Pages
                 </h2>
-                <a
-                  href="#"
+                <Link
+                  to="/pages"
                   className="font-semibold underline underline-offset-2"
                 >
                   See all pages
-                </a>
+                </Link>
               </div>
 
               <div className="hidden gap-4 border-b-2 border-ink/20 py-2 text-sm font-semibold sm:grid sm:grid-cols-[1fr_7rem_7rem]">
