@@ -74,3 +74,63 @@ model NavbarItemChild {
   @@index([itemId, sortOrder])
   @@map("navbar_item_children")
 }
+
+enum PageStatus {
+  draft
+  published
+}
+
+enum PageElementType {
+  heading
+  text
+  button
+  box
+  image
+}
+
+model Page {
+  id               String        @id @default(uuid())
+  title            String
+  slug             String        @unique
+  description      String        @default("")
+  metaTitle        String        @default("")
+  metaDescription  String        @default("")
+  status           PageStatus    @default(draft)
+  noindex          Boolean       @default(false)
+  canvasWidth      Int           @default(1280)
+  canvasHeight     Int           @default(1100)
+  canvasBackground String        @default("#FFFFFF")
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  elements         PageElement[]
+
+  @@index([status])
+  @@index([updatedAt])
+  @@map("pages")
+}
+
+model PageElement {
+  id              String          @id @default(uuid())
+  pageId          String
+  type            PageElementType
+  text            String          @default("")
+  x               Int             @default(0)
+  y               Int             @default(0)
+  width           Int
+  height          Int
+  backgroundColor String?
+  textColor       String?
+  borderColor     String?
+  borderWidth     Int?
+  cornerRadius    Int?
+  src             String?
+  alt             String?
+  href            String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  page            Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@map("page_elements")
+}
