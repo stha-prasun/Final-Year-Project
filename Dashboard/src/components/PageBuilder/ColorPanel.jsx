@@ -89,38 +89,33 @@ const ColorField = ({
 }
 
 const ColorPanel = ({ element, onChange }) => {
-  const style = element.style || {}
   const defaultBg = DEFAULT_BG[element.type] || '#FFFFFF'
   const defaultBorderWidth = DEFAULT_BORDER_WIDTH[element.type] ?? 0
-  const borderWidth = style.borderWidth ?? defaultBorderWidth
-  const radius = style.radius ?? 0
-
-  const setStyle = (patch) => {
-    onChange({ style: { ...style, ...patch } })
-  }
+  const borderWidth = element.borderWidth ?? defaultBorderWidth
+  const radius = element.cornerRadius ?? 0
 
   return (
     <div>
       <ColorField
         label="Background"
-        value={style.bg || ''}
+        value={element.backgroundColor || ''}
         fallback={defaultBg}
-        onChange={(value) => setStyle({ bg: value })}
+        onChange={(value) => onChange({ backgroundColor: value || null })}
         allowTransparent
       />
 
       <ColorField
         label="Text"
-        value={style.color || ''}
+        value={element.textColor || ''}
         fallback="#1F2B26"
-        onChange={(value) => setStyle({ color: value })}
+        onChange={(value) => onChange({ textColor: value || null })}
       />
 
       <ColorField
         label="Border"
-        value={style.borderColor || ''}
+        value={element.borderColor || ''}
         fallback="#1F2B26"
-        onChange={(value) => setStyle({ borderColor: value })}
+        onChange={(value) => onChange({ borderColor: value || null })}
         allowTransparent
       />
 
@@ -133,7 +128,7 @@ const ColorPanel = ({ element, onChange }) => {
             max="24"
             value={borderWidth}
             onChange={(event) =>
-              setStyle({ borderWidth: Number(event.target.value) || 0 })
+              onChange({ borderWidth: Number(event.target.value) || 0 })
             }
             className={NUMBER_FIELD}
           />
@@ -146,7 +141,7 @@ const ColorPanel = ({ element, onChange }) => {
             max="200"
             value={radius}
             onChange={(event) =>
-              setStyle({ radius: Number(event.target.value) || 0 })
+              onChange({ cornerRadius: Number(event.target.value) || 0 })
             }
             className={NUMBER_FIELD}
           />
@@ -155,7 +150,15 @@ const ColorPanel = ({ element, onChange }) => {
 
       <button
         type="button"
-        onClick={() => onChange({ style: {} })}
+        onClick={() =>
+          onChange({
+            backgroundColor: null,
+            textColor: null,
+            borderColor: null,
+            borderWidth: null,
+            cornerRadius: null,
+          })
+        }
         className="mt-4 text-xs font-semibold text-ink/60 underline underline-offset-2 transition hover:text-ink"
       >
         Reset colours

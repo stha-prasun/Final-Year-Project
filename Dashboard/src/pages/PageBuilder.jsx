@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import axios from 'axios'
+import toast from 'react-hot-toast'
 import ColorPanel from '../components/PageBuilder/ColorPanel.jsx'
 import PageCanvas from '../components/PageBuilder/PageCanvas.jsx'
+import useGetPage from '../hooks/useGetPage'
+import { useAppDispatch, useAppSelector } from '../redux/hooks'
+import { setPage as setStoredPage } from '../redux/slices/pageSlice'
+
+const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
 const PAGE_WIDTH = 1280
 const MIN_PAGE_HEIGHT = 600
 const DEFAULT_PAGE_HEIGHT = 1100
 const MAX_PAGE_HEIGHT = 10000
-const PAGE_CANVAS = {
-  width: PAGE_WIDTH,
-  height: DEFAULT_PAGE_HEIGHT,
-  background: '#FFFFFF',
-}
+const CANVAS_BACKGROUND = '#FFFFFF'
 
 const ELEMENT_TYPES = [
   { type: 'heading', label: 'Heading' },
@@ -37,89 +40,7 @@ const ELEMENT_DEFAULTS = {
   image: { text: 'Image placeholder', width: 360, height: 240 },
 }
 
-const SAMPLE_ELEMENTS = [
-  {
-    id: 1,
-    type: 'heading',
-    text: 'Slow coffee, made by hand.',
-    x: 120,
-    y: 100,
-    width: 540,
-    height: 120,
-  },
-  {
-    id: 2,
-    type: 'text',
-    text: 'Small-batch roasts from our harbor-side roastery.',
-    x: 120,
-    y: 250,
-    width: 520,
-    height: 40,
-  },
-  {
-    id: 3,
-    type: 'button',
-    text: 'See the menu',
-    x: 120,
-    y: 320,
-    width: 180,
-    height: 52,
-  },
-  {
-    id: 4,
-    type: 'box',
-    text: 'Open every day, 7am to 4pm',
-    x: 120,
-    y: 430,
-    width: 420,
-    height: 90,
-  },
-  {
-    id: 5,
-    type: 'image',
-    text: 'Image placeholder',
-    x: 740,
-    y: 100,
-    width: 420,
-    height: 420,
-  },
-  {
-    id: 6,
-    type: 'heading',
-    text: 'Our menu',
-    x: 120,
-    y: 700,
-    width: 400,
-    height: 70,
-  },
-  {
-    id: 7,
-    type: 'box',
-    text: 'Cold brew',
-    x: 120,
-    y: 790,
-    width: 330,
-    height: 220,
-  },
-  {
-    id: 8,
-    type: 'box',
-    text: 'Flat white',
-    x: 475,
-    y: 790,
-    width: 330,
-    height: 220,
-  },
-  {
-    id: 9,
-    type: 'box',
-    text: 'Cardamom bun',
-    x: 830,
-    y: 790,
-    width: 330,
-    height: 220,
-  },
-]
+const COLOR_PATTERN = /^(#[0-9a-f]{6}|transparent)$/i
 
 const TOPBAR_FIELD =
   'w-44 border-0 border-b-2 border-sage/50 bg-transparent px-1 py-0.5 text-base font-normal text-white focus:border-marker focus:outline-none'
@@ -130,40 +51,71 @@ const BAR_FIELD =
 const BAR_NUMBER =
   'w-16 border-0 border-b-2 border-ink/40 bg-transparent px-0 py-1 text-base font-normal focus:border-ink focus:bg-white/40 focus:outline-none disabled:opacity-50'
 const TOPBAR_BUTTON =
-  'border-2 border-sage/60 px-3 py-0.5 font-semibold text-sage transition hover:bg-sage hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker'
+  'border-2 border-sage/60 px-3 py-0.5 font-semibold text-sage transition hover:bg-sage hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker disabled:cursor-not-allowed disabled:opacity-50'
 const CHIP =
   'cursor-grab border-2 border-dashed border-ink px-2.5 py-1 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 
-const contentBottom = (elements) =>
-  elements.reduce(
-    (max, element) => Math.max(max, element.y + element.height),
-    0,
-  )
+const safeColor = (value) => (COLOR_PATTERN.test(value || '') ? value : null)
+
+const toApiElement = (element) => ({
+  type: element.type,
+  text: element.text ?? '',
+  x: Math.round(element.x),
+  y: Math.round(element.y),
+  width: Math.max(1, Math.round(element.width)),
+  height: Math.max(1, Math.round(element.height)),
+  backgroundColor: safeColor(element.backgroundColor),
+  textColor: safeColor(element.textColor),
+  borderColor: safeColor(element.borderColor),
+  borderWidth: Number.isFinite(element.borderWidth)
+    ? clamp(Math.round(element.borderWidth), 0, 24)
+    : null,
+  cornerRadius: Number.isFinite(element.cornerRadius)
+    ? clamp(Math.round(element.cornerRadius), 0, 200)
+    : null,
+  src: element.src || null,
+  alt: element.alt || null,
+  href: element.href || null,
+})
 
 const PageBuilder = () => {
+  const { id: pageId } = useParams()
+  const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const storedPage = useAppSelector((state) => state.page.page)
+
+  useGetPage(pageId)
+
   const [page, setPage] = useState({
-    name: 'Untitled page',
-    canvas: PAGE_CANVAS,
-    elements: SAMPLE_ELEMENTS,
+    id: pageId ?? null,
+    title: 'Untitled page',
+    canvasWidth: PAGE_WIDTH,
+    canvasHeight: DEFAULT_PAGE_HEIGHT,
+    canvasBackground: CANVAS_BACKGROUND,
+    elements: [],
   })
   const [selectedId, setSelectedId] = useState(null)
+  const [saving, setSaving] = useState(false)
   const [heightText, setHeightText] = useState(String(DEFAULT_PAGE_HEIGHT))
   const [menuOpen, setMenuOpen] = useState(false)
   const [colorsOpen, setColorsOpen] = useState(false)
 
-  const nextId = useRef(SAMPLE_ELEMENTS.length + 1)
   const canvasRef = useRef(null)
   const viewportRef = useRef(null)
 
-  const { elements, name: pageName, canvas } = page
+  const { elements } = page
   const selectedElement =
     elements.find((element) => element.id === selectedId) ?? null
 
   useEffect(() => {
-    setHeightText(String(canvas.height))
-  }, [canvas.height])
+    if (!pageId) navigate('/pages', { replace: true })
+  }, [pageId, navigate])
+
+  useEffect(() => {
+    setHeightText(String(page.canvasHeight))
+  }, [page.canvasHeight])
 
   useEffect(() => {
     if (!selectedElement) setColorsOpen(false)
@@ -191,49 +143,36 @@ const PageBuilder = () => {
     }
   }, [menuOpen])
 
-  const setElements = (updater) => {
-    setPage((current) => {
-      const nextElements = updater(current.elements)
-      const need = Math.ceil((contentBottom(nextElements) + 80) / 10) * 10
-      const height = need > current.canvas.height ? need : current.canvas.height
+  useEffect(() => {
+    if (!storedPage || storedPage.id !== pageId) return
 
-      return {
-        ...current,
-        elements: nextElements,
-        canvas:
-          height === current.canvas.height
-            ? current.canvas
-            : { ...current.canvas, height },
-      }
+    setPage({
+      id: storedPage.id,
+      title: storedPage.title,
+      canvasWidth: storedPage.canvasWidth,
+      canvasHeight: storedPage.canvasHeight,
+      canvasBackground: storedPage.canvasBackground,
+      elements: storedPage.elements.map((element) => ({ ...element })),
     })
-  }
+    setSelectedId(null)
+  }, [storedPage, pageId])
 
-  const setPageName = (value) => {
-    setPage((current) => ({ ...current, name: value }))
+  const setPageTitle = (title) => {
+    setPage((previous) => ({ ...previous, title }))
   }
 
   const setPageHeight = (value) => {
-    setPage((current) => {
-      const requested = clamp(
-        Number(value) || DEFAULT_PAGE_HEIGHT,
-        MIN_PAGE_HEIGHT,
-        MAX_PAGE_HEIGHT,
-      )
-      const height = Math.max(
-        MIN_PAGE_HEIGHT,
-        contentBottom(current.elements),
-        requested,
-      )
+    const height = clamp(
+      Number(value) || DEFAULT_PAGE_HEIGHT,
+      MIN_PAGE_HEIGHT,
+      MAX_PAGE_HEIGHT,
+    )
 
-      return { ...current, canvas: { ...current.canvas, height } }
-    })
+    setPage((previous) => ({ ...previous, canvasHeight: height }))
   }
 
-  const setPageBackground = (background) => {
-    setPage((current) => ({
-      ...current,
-      canvas: { ...current.canvas, background },
-    }))
+  const setPageBackground = (canvasBackground) => {
+    setPage((previous) => ({ ...previous, canvasBackground }))
   }
 
   const pointOnCanvas = (clientX, clientY) => {
@@ -248,20 +187,26 @@ const PageBuilder = () => {
     const defaults = ELEMENT_DEFAULTS[type]
     if (!defaults) return
 
-    const id = nextId.current
-    nextId.current += 1
+    const element = {
+      id: crypto.randomUUID(),
+      type,
+      text: defaults.text,
+      x: clamp(Math.round(x), 0, page.canvasWidth - defaults.width),
+      y: Math.max(0, Math.round(y)),
+      width: defaults.width,
+      height: defaults.height,
+    }
 
-    setElements((list) => [
-      ...list,
-      {
-        id,
-        type,
-        ...defaults,
-        x: clamp(Math.round(x), 0, PAGE_WIDTH - defaults.width),
-        y: Math.max(0, Math.round(y)),
-      },
-    ])
-    setSelectedId(id)
+    setPage((previous) => ({
+      ...previous,
+      elements: [...previous.elements, element],
+      canvasHeight: Math.max(
+        previous.canvasHeight,
+        element.y + element.height + 80,
+      ),
+    }))
+
+    setSelectedId(element.id)
   }
 
   const addAtCenter = (type) => {
@@ -292,29 +237,36 @@ const PageBuilder = () => {
     addElement(type, point.x, point.y)
   }
 
-  const startMove = (id, event) => {
+  const updateElement = (id, changes) => {
+    setPage((previous) => ({
+      ...previous,
+      elements: previous.elements.map((element) =>
+        element.id === id ? { ...element, ...changes } : element,
+      ),
+    }))
+  }
+
+  const startMove = (element, event) => {
     if (event.button !== 0) return
 
-    const item = elements.find((element) => element.id === id)
-    if (!item) return
-
     event.preventDefault()
-    setSelectedId(id)
+    setSelectedId(element.id)
 
-    const start = pointOnCanvas(event.clientX, event.clientY)
-    const offsetX = start.x - item.x
-    const offsetY = start.y - item.y
+    const rect = canvasRef.current.getBoundingClientRect()
+    const offsetX = event.clientX - rect.left - element.x
+    const offsetY = event.clientY - rect.top - element.y
 
     const move = (moveEvent) => {
-      const point = pointOnCanvas(moveEvent.clientX, moveEvent.clientY)
-      const x = clamp(Math.round(point.x - offsetX), 0, PAGE_WIDTH - item.width)
-      const y = Math.max(0, Math.round(point.y - offsetY))
+      const box = canvasRef.current.getBoundingClientRect()
 
-      setElements((list) =>
-        list.map((element) =>
-          element.id === id ? { ...element, x, y } : element,
+      updateElement(element.id, {
+        x: clamp(
+          Math.round(moveEvent.clientX - box.left - offsetX),
+          0,
+          page.canvasWidth - element.width,
         ),
-      )
+        y: Math.max(0, Math.round(moveEvent.clientY - box.top - offsetY)),
+      })
     }
 
     const stop = () => {
@@ -328,67 +280,69 @@ const PageBuilder = () => {
     document.addEventListener('pointercancel', stop)
   }
 
-  const updateSelected = (patch) => {
-    setElements((list) =>
-      list.map((element) =>
-        element.id === selectedId ? { ...element, ...patch } : element,
-      ),
-    )
+  const updateSelected = (changes) => {
+    if (selectedId) updateElement(selectedId, changes)
   }
 
   const updateNumberField = (key) => (event) => {
     const raw = Math.max(0, Number(event.target.value) || 0)
 
-    setElements((list) =>
-      list.map((element) => {
-        if (element.id !== selectedId) return element
+    if (key === 'width') {
+      updateSelected({ width: clamp(raw, 30, page.canvasWidth) })
+    } else {
+      updateSelected({ [key]: raw })
+    }
+  }
 
-        const next = { ...element }
+  const deleteElement = (id) => {
+    setPage((previous) => ({
+      ...previous,
+      elements: previous.elements.filter((element) => element.id !== id),
+    }))
 
-        if (key === 'width') {
-          next.width = clamp(raw, 30, PAGE_WIDTH)
-          next.x = Math.min(next.x, PAGE_WIDTH - next.width)
-        } else if (key === 'height') {
-          next.height = Math.max(20, raw)
-        } else if (key === 'x') {
-          next.x = clamp(raw, 0, PAGE_WIDTH - next.width)
-        } else if (key === 'y') {
-          next.y = Math.max(0, raw)
-        }
-
-        return next
-      }),
-    )
+    setSelectedId(null)
   }
 
   const deleteSelected = () => {
-    setElements((list) => list.filter((element) => element.id !== selectedId))
-    setSelectedId(null)
+    if (selectedId) deleteElement(selectedId)
   }
 
-  const resetSample = () => {
-    if (
-      !window.confirm(
-        'Replace this page with the sample page? Your current layout will be lost.',
+  const savePage = async () => {
+    if (!page.id) return
+
+    setSaving(true)
+
+    try {
+      const response = await axios.patch(
+        `${API_ENDPOINT}/pages/${page.id}`,
+        {
+          title: page.title.trim() || 'Untitled page',
+          canvasWidth: Math.round(page.canvasWidth),
+          canvasHeight: Math.round(
+            clamp(
+              Number(heightText) || page.canvasHeight,
+              MIN_PAGE_HEIGHT,
+              MAX_PAGE_HEIGHT,
+            ),
+          ),
+          canvasBackground: page.canvasBackground,
+          elements: page.elements.map(toApiElement),
+        },
+        { withCredentials: true },
       )
-    ) {
-      return
-    }
 
-    setPage({
-      name: 'Untitled page',
-      canvas: PAGE_CANVAS,
-      elements: SAMPLE_ELEMENTS.map((element) => ({ ...element })),
-    })
-    setSelectedId(null)
-    setHeightText(String(DEFAULT_PAGE_HEIGHT))
-    setColorsOpen(false)
-    setMenuOpen(false)
-    nextId.current = SAMPLE_ELEMENTS.length + 1
-    viewportRef.current?.scrollTo(0, 0)
+      if (response.data?.success) {
+        dispatch(setStoredPage(response.data.page))
+        toast.success(response.data.message)
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not save page')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const backgroundIsHex = /^#[0-9a-f]{6}$/i.test(canvas.background || '')
+  const backgroundIsHex = /^#[0-9a-f]{6}$/i.test(page.canvasBackground || '')
 
   return (
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:h-screen">
@@ -418,8 +372,9 @@ const PageBuilder = () => {
         <label className="flex items-center gap-2 text-sm font-semibold">
           Page name
           <input
-            value={pageName}
-            onChange={(event) => setPageName(event.target.value)}
+            value={page.title}
+            onChange={(event) => setPageTitle(event.target.value)}
+            maxLength={80}
             className={TOPBAR_FIELD}
           />
         </label>
@@ -429,6 +384,7 @@ const PageBuilder = () => {
           <input
             type="number"
             min={MIN_PAGE_HEIGHT}
+            max={MAX_PAGE_HEIGHT}
             step={50}
             value={heightText}
             onChange={(event) => setHeightText(event.target.value)}
@@ -444,7 +400,7 @@ const PageBuilder = () => {
           Page colour
           <input
             type="color"
-            value={backgroundIsHex ? canvas.background : '#FFFFFF'}
+            value={backgroundIsHex ? page.canvasBackground : CANVAS_BACKGROUND}
             onChange={(event) => setPageBackground(event.target.value)}
             className="h-7 w-9 cursor-pointer border-2 border-sage/50 bg-transparent p-0.5"
             aria-label="Page background colour"
@@ -453,16 +409,18 @@ const PageBuilder = () => {
 
         <div className="ml-auto flex items-center gap-4 text-sm">
           <span className="hidden lg:inline">
-            Desktop page {PAGE_WIDTH} × {canvas.height} px
+            Desktop page {page.canvasWidth} × {page.canvasHeight} px
           </span>
           <span className="font-semibold text-white">
             {elements.length} {elements.length === 1 ? 'element' : 'elements'}
           </span>
-          <span role="status" className="font-semibold text-marker">
-            Preview only
-          </span>
-          <button type="button" onClick={resetSample} className={TOPBAR_BUTTON}>
-            Reset sample
+          <button
+            type="button"
+            onClick={savePage}
+            disabled={saving || !page.id}
+            className={TOPBAR_BUTTON}
+          >
+            {saving ? 'Saving…' : 'Save page'}
           </button>
         </div>
       </header>
@@ -594,7 +552,9 @@ const PageBuilder = () => {
         <div className="mx-auto w-max p-4">
           <PageCanvas
             canvasRef={canvasRef}
-            canvas={canvas}
+            width={page.canvasWidth}
+            height={page.canvasHeight}
+            background={page.canvasBackground}
             elements={elements}
             selectedId={selectedId}
             onSelect={setSelectedId}

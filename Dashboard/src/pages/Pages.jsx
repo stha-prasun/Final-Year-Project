@@ -1,53 +1,59 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import toast from 'react-hot-toast'
 import CreatePageModal from '../components/Pages/CreatePageModal.jsx'
 import Mandala from '../components/shared/Mandala.jsx'
 import Sidebar from '../components/shared/Sidebar.jsx'
+import useGetAllPages from '../hooks/useGetAllPages'
+import { useAppDispatch, useAppSelector } from '../redux/hooks'
+import { setPages } from '../redux/slices/pagesSlice'
 
-const INITIAL_PAGES = [
-  {
-    id: 'home',
-    title: 'Home',
-    slug: '/',
-    description: 'The front door of the site.',
-    metaTitle: 'Home',
-    metaDescription: '',
-    status: 'published',
-    noindex: false,
-  },
-]
-
-let pagesCache = INITIAL_PAGES
+const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
 const Pages = () => {
   const navigate = useNavigate()
-  const [pages, setPages] = useState(pagesCache)
+  const dispatch = useAppDispatch()
+  const pages = useAppSelector((state) => state.pages.pages)
   const [creating, setCreating] = useState(false)
 
-  const commit = (next) => {
-    pagesCache = next
-    setPages(next)
-  }
+  useGetAllPages()
 
-  const handleCreate = (metadata) => {
-    const page = {
-      id: `page-${Date.now()}`,
-      ...metadata,
+  const handleCreate = async (metadata) => {
+    try {
+      const response = await axios.post(`${API_ENDPOINT}/pages`, metadata, {
+        withCredentials: true,
+      })
+
+      if (response.data?.success) {
+        const page = response.data.page
+        dispatch(setPages([page, ...pages]))
+        setCreating(false)
+        toast.success(response.data.message)
+        navigate(`/page-builder/${page.id}`)
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not create page')
     }
-
-    commit([page, ...pages])
-    setCreating(false)
-    navigate('/page-builder')
   }
 
-  const handleDelete = (page) => {
+  const handleDelete = async (page) => {
     if (!window.confirm(`Delete “${page.title}”? This can’t be undone.`)) {
       return
     }
 
-    commit(pages.filter((item) => item.id !== page.id))
-    toast.success('Page deleted')
+    try {
+      const response = await axios.delete(`${API_ENDPOINT}/pages/${page.id}`, {
+        withCredentials: true,
+      })
+
+      if (response.data?.success) {
+        dispatch(setPages(pages.filter((item) => item.id !== page.id)))
+        toast.success(response.data.message)
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not delete page')
+    }
   }
 
   const countText =
@@ -105,7 +111,7 @@ const Pages = () => {
             {pages.map((page) => (
               <li key={page.id} className="flex flex-col bg-blush p-4">
                 <Link
-                  to="/page-builder"
+                  to={`/page-builder/${page.id}`}
                   aria-label={`Edit ${page.title}`}
                   className="block focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
@@ -125,7 +131,7 @@ const Pages = () => {
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                   <Link
-                    to="/page-builder"
+                    to={`/page-builder/${page.id}`}
                     className="border-2 border-ink bg-ink px-4 py-1.5 font-semibold text-marker transition hover:bg-marker hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
                     Edit

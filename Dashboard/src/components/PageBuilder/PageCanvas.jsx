@@ -10,29 +10,32 @@ const STYLES = {
 }
 
 const elementStyle = (element) => {
-  const style = element.style || {}
-
-  return {
+  const style = {
     left: `${element.x}px`,
     top: `${element.y}px`,
     width: `${element.width}px`,
     minHeight: `${element.height}px`,
-    ...(style.bg ? { backgroundColor: style.bg } : {}),
-    ...(style.color ? { color: style.color } : {}),
-    ...(style.borderColor ? { borderColor: style.borderColor } : {}),
-    ...(style.borderWidth != null
-      ? {
-          borderWidth: `${style.borderWidth}px`,
-          borderStyle: element.type === 'box' ? 'dashed' : 'solid',
-        }
-      : {}),
-    ...(style.radius != null ? { borderRadius: `${style.radius}px` } : {}),
   }
+
+  if (element.backgroundColor) style.backgroundColor = element.backgroundColor
+  if (element.textColor) style.color = element.textColor
+  if (element.borderColor) style.borderColor = element.borderColor
+  if (element.cornerRadius != null) {
+    style.borderRadius = `${element.cornerRadius}px`
+  }
+  if (element.borderWidth != null) {
+    style.borderWidth = `${element.borderWidth}px`
+    style.borderStyle = element.type === 'box' ? 'dashed' : 'solid'
+  }
+
+  return style
 }
 
 const PageCanvas = ({
   canvasRef,
-  canvas,
+  width,
+  height,
+  background,
   elements,
   selectedId,
   onSelect,
@@ -46,9 +49,9 @@ const PageCanvas = ({
       ref={canvasRef}
       className="page-canvas mx-auto"
       style={{
-        width: `${canvas.width}px`,
-        height: `${canvas.height}px`,
-        backgroundColor: canvas.background || '#FFFFFF',
+        width: `${width}px`,
+        height: `${height}px`,
+        backgroundColor: background || '#FFFFFF',
       }}
       onClick={onDeselect}
       onDragOver={onDragOver}
@@ -65,7 +68,7 @@ const PageCanvas = ({
             event.stopPropagation()
             onSelect(element.id)
           }}
-          onPointerDown={(event) => onElementPointerDown(element.id, event)}
+          onPointerDown={(event) => onElementPointerDown(element, event)}
         >
           {element.text}
         </div>

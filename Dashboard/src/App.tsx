@@ -13,6 +13,7 @@ const App = () => {
       <Route path="/navbar" element={<Navbar />} />
       <Route path="/pages" element={<Pages />} />
       <Route path="/page-builder" element={<PageBuilder />} />
+      <Route path="/page-builder/:id" element={<PageBuilder />} />
     </Routes>
   )
 }
