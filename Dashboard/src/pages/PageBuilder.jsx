@@ -40,8 +40,6 @@ const ELEMENT_DEFAULTS = {
   image: { text: 'Image placeholder', width: 360, height: 240 },
 }
 
-const COLOR_PATTERN = /^(#[0-9a-f]{6}|transparent)$/i
-
 const TOPBAR_FIELD =
   'w-44 border-0 border-b-2 border-sage/50 bg-transparent px-1 py-0.5 text-base font-normal text-white focus:border-marker focus:outline-none'
 const TOPBAR_NUMBER =
@@ -57,8 +55,6 @@ const CHIP =
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 
-const safeColor = (value) => (COLOR_PATTERN.test(value || '') ? value : null)
-
 const toApiElement = (element) => ({
   type: element.type,
   text: element.text ?? '',
@@ -66,9 +62,9 @@ const toApiElement = (element) => ({
   y: Math.round(element.y),
   width: Math.max(1, Math.round(element.width)),
   height: Math.max(1, Math.round(element.height)),
-  backgroundColor: safeColor(element.backgroundColor),
-  textColor: safeColor(element.textColor),
-  borderColor: safeColor(element.borderColor),
+  backgroundColor: element.backgroundColor ?? null,
+  textColor: element.textColor ?? null,
+  borderColor: element.borderColor ?? null,
   borderWidth: Number.isFinite(element.borderWidth)
     ? clamp(Math.round(element.borderWidth), 0, 24)
     : null,
@@ -191,8 +187,8 @@ const PageBuilder = () => {
       id: crypto.randomUUID(),
       type,
       text: defaults.text,
-      x: clamp(Math.round(x), 0, page.canvasWidth - defaults.width),
-      y: Math.max(0, Math.round(y)),
+      x: Math.round(x),
+      y: Math.round(y),
       width: defaults.width,
       height: defaults.height,
     }
@@ -200,10 +196,6 @@ const PageBuilder = () => {
     setPage((previous) => ({
       ...previous,
       elements: [...previous.elements, element],
-      canvasHeight: Math.max(
-        previous.canvasHeight,
-        element.y + element.height + 80,
-      ),
     }))
 
     setSelectedId(element.id)
@@ -247,8 +239,6 @@ const PageBuilder = () => {
   }
 
   const startMove = (element, event) => {
-    if (event.button !== 0) return
-
     event.preventDefault()
     setSelectedId(element.id)
 
@@ -260,11 +250,7 @@ const PageBuilder = () => {
       const box = canvasRef.current.getBoundingClientRect()
 
       updateElement(element.id, {
-        x: clamp(
-          Math.round(moveEvent.clientX - box.left - offsetX),
-          0,
-          page.canvasWidth - element.width,
-        ),
+        x: Math.max(0, Math.round(moveEvent.clientX - box.left - offsetX)),
         y: Math.max(0, Math.round(moveEvent.clientY - box.top - offsetY)),
       })
     }
@@ -282,16 +268,6 @@ const PageBuilder = () => {
 
   const updateSelected = (changes) => {
     if (selectedId) updateElement(selectedId, changes)
-  }
-
-  const updateNumberField = (key) => (event) => {
-    const raw = Math.max(0, Number(event.target.value) || 0)
-
-    if (key === 'width') {
-      updateSelected({ width: clamp(raw, 30, page.canvasWidth) })
-    } else {
-      updateSelected({ [key]: raw })
-    }
   }
 
   const deleteElement = (id) => {
@@ -411,9 +387,6 @@ const PageBuilder = () => {
           <span className="hidden lg:inline">
             Desktop page {page.canvasWidth} × {page.canvasHeight} px
           </span>
-          <span className="font-semibold text-white">
-            {elements.length} {elements.length === 1 ? 'element' : 'elements'}
-          </span>
           <button
             type="button"
             onClick={savePage}
@@ -468,7 +441,11 @@ const PageBuilder = () => {
             <input
               type="number"
               value={selectedElement?.x ?? ''}
-              onChange={updateNumberField('x')}
+              onChange={(event) =>
+                updateSelected({
+                  x: Math.max(0, Number(event.target.value) || 0),
+                })
+              }
               disabled={!selectedElement}
               className={BAR_NUMBER}
             />
@@ -479,7 +456,11 @@ const PageBuilder = () => {
             <input
               type="number"
               value={selectedElement?.y ?? ''}
-              onChange={updateNumberField('y')}
+              onChange={(event) =>
+                updateSelected({
+                  y: Math.max(0, Number(event.target.value) || 0),
+                })
+              }
               disabled={!selectedElement}
               className={BAR_NUMBER}
             />
@@ -490,7 +471,15 @@ const PageBuilder = () => {
             <input
               type="number"
               value={selectedElement?.width ?? ''}
-              onChange={updateNumberField('width')}
+              onChange={(event) =>
+                updateSelected({
+                  width: clamp(
+                    Math.max(0, Number(event.target.value) || 0),
+                    30,
+                    page.canvasWidth,
+                  ),
+                })
+              }
               disabled={!selectedElement}
               className={BAR_NUMBER}
             />
@@ -501,7 +490,11 @@ const PageBuilder = () => {
             <input
               type="number"
               value={selectedElement?.height ?? ''}
-              onChange={updateNumberField('height')}
+              onChange={(event) =>
+                updateSelected({
+                  height: Math.max(0, Number(event.target.value) || 0),
+                })
+              }
               disabled={!selectedElement}
               className={BAR_NUMBER}
             />
