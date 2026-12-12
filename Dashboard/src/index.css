@@ -2,10 +2,23 @@
 
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rozha One", serif;
+  --font-hind: "Hind", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #1f2b26;
   --color-sage: #aec4b8;
   --color-marker: #fac461;
   --color-blush: #fbc498;
+  --color-paper: #f3eee3;
+  --color-danger: #8a1c1c;
+}
+
+.nav-active::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #fac461;
+  transform: rotate(45deg);
+  flex: none;
 }
 
 .border-band {
@@ -13,4 +26,37 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpolygon points='14,3 25,14 14,25 3,14' fill='%23FAC461'/%3E%3Cpolygon points='14,9 19,14 14,19 9,14' fill='%231F2B26'/%3E%3C/svg%3E");
   background-size: 28px 28px;
   background-position: center;
+}
+
+.page-canvas {
+  position: relative;
+  width: 900px;
+  height: 560px;
+  flex: none;
+  overflow: hidden;
+  background-color: #ffffff;
+  background-image: radial-gradient(
+    rgba(31, 43, 38, 0.22) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  outline: 2px solid #1f2b26;
+}
+
+.canvas-element {
+  position: absolute;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+}
+
+.canvas-element:hover {
+  outline-color: rgba(31, 43, 38, 0.45);
+}
+
+.canvas-element.selected {
+  outline: 2px solid #1f2b26;
+  outline-offset: 3px;
 }

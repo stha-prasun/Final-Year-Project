@@ -23,3 +23,114 @@ model User {
 
   @@map("users")
 }
+
+enum NavbarItemType {
+  link
+  drop
+  btn
+}
+
+model Navbar {
+  id        String       @id @default("main")
+  brand     String       @default("Tvashta")
+  logo      String       @default("")
+  align     String       @default("flex-end")
+  bg        String       @default("#ffffff")
+  fg        String       @default("#1f2b26")
+  accent    String       @default("#fac461")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  items     NavbarItem[]
+
+  @@map("navbars")
+}
+
+model NavbarItem {
+  id        String            @id @default(uuid())
+  navbarId  String
+  type      NavbarItemType
+  label     String
+  url       String?
+  sortOrder Int
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  navbar    Navbar            @relation(fields: [navbarId], references: [id], onDelete: Cascade)
+  children  NavbarItemChild[]
+
+  @@index([navbarId, sortOrder])
+  @@map("navbar_items")
+}
+
+model NavbarItemChild {
+  id        String     @id @default(uuid())
+  itemId    String
+  label     String
+  url       String
+  sortOrder Int
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  item      NavbarItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, sortOrder])
+  @@map("navbar_item_children")
+}
+
+enum PageStatus {
+  draft
+  published
+}
+
+enum PageElementType {
+  heading
+  text
+  button
+  box
+  image
+}
+
+model Page {
+  id               String        @id @default(uuid())
+  title            String
+  slug             String        @unique
+  description      String        @default("")
+  metaTitle        String        @default("")
+  metaDescription  String        @default("")
+  status           PageStatus    @default(draft)
+  noindex          Boolean       @default(false)
+  canvasWidth      Int           @default(1280)
+  canvasHeight     Int           @default(1100)
+  canvasBackground String        @default("#FFFFFF")
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  elements         PageElement[]
+
+  @@index([status])
+  @@index([updatedAt])
+  @@map("pages")
+}
+
+model PageElement {
+  id              String          @id @default(uuid())
+  pageId          String
+  type            PageElementType
+  text            String          @default("")
+  x               Int             @default(0)
+  y               Int             @default(0)
+  width           Int
+  height          Int
+  backgroundColor String?
+  textColor       String?
+  borderColor     String?
+  borderWidth     Int?
+  cornerRadius    Int?
+  src             String?
+  alt             String?
+  href            String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  page            Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@map("page_elements")
+}

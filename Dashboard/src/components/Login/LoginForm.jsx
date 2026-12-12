@@ -3,10 +3,12 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useAppDispatch } from '../../redux/hooks'
 import { setLoggedInUser } from '../../redux/slices/userSlice'
+import { useNavigate } from 'react-router-dom'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const LoginForm = () => {
+  const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
@@ -43,6 +45,7 @@ const LoginForm = () => {
         setPassword('')
         toast.success(res.data.message)
         dispatch(setLoggedInUser(res.data.loggedInUser))
+        navigate('/dashboard')
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed')

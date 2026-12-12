@@ -6,3 +6,74 @@ export type User = {
   name: string
   role: Role
 }
+
+export type PageStatus = 'draft' | 'published'
+
+export type PageElementType = 'heading' | 'text' | 'button' | 'box' | 'image'
+
+export type PageElement = {
+  id: string
+  type: PageElementType
+  text: string
+  x: number
+  y: number
+  width: number
+  height: number
+  backgroundColor: string | null
+  textColor: string | null
+  borderColor: string | null
+  borderWidth: number | null
+  cornerRadius: number | null
+  src: string | null
+  alt: string | null
+  href: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type PageListItem = {
+  id: string
+  title: string
+  slug: string
+  description: string
+  metaTitle: string
+  metaDescription: string
+  status: PageStatus
+  noindex: boolean
+  canvasWidth: number
+  canvasHeight: number
+  canvasBackground: string
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type Page = PageListItem & {
+  elements: PageElement[]
+}
+
+export type NavbarItemType = 'link' | 'drop' | 'btn'
+
+export type NavbarKid = {
+  label: string
+  url: string
+}
+
+export type NavbarItem = {
+  id: number
+  type: NavbarItemType
+  label: string
+  url?: string
+  sortOrder: number
+  kids?: NavbarKid[]
+}
+
+export type Navbar = {
+  brand: string
+  logo: string
+  align: 'flex-start' | 'center' | 'flex-end'
+  bg: string
+  fg: string
+  accent: string
+  items: NavbarItem[]
+}
