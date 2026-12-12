@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import BrandStylePanel from '../components/Navbar/BrandStylePanel.jsx'
 import ItemList from '../components/Navbar/ItemList.jsx'
 import NavbarPreview from '../components/Navbar/NavbarPreview.jsx'
 import Sidebar from '../components/shared/Sidebar.jsx'
+import useGetNavbar from '../hooks/useGetNavbar'
+import { useAppDispatch, useAppSelector } from '../redux/hooks'
+import { setNavbar as setStoredNavbar } from '../redux/slices/navbarSlice'
+
+const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
 const INITIAL_SETTINGS = {
   brand: 'Tvashta',
@@ -31,54 +36,28 @@ const INITIAL_SETTINGS = {
   ],
 }
 
-const normalize = (data) => ({
-  ...data,
-  items: data.items.map((item, index) => ({
-    ...item,
-    id: index + 1,
-    sortOrder: item.sortOrder ?? index,
-  })),
-})
-
 const Navbar = () => {
-  const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
+  const dispatch = useAppDispatch()
+  const storedNavbar = useAppSelector((state) => state.navbar.navbar)
   const [navbar, setNavbar] = useState(INITIAL_SETTINGS)
-  const [originalNavbar, setOriginalNavbar] = useState(null)
   const [saving, setSaving] = useState(false)
-  const nextId = useRef(6)
+
+  useGetNavbar()
 
   useEffect(() => {
-    let active = true
+    if (!storedNavbar) return
 
-    const loadNavbar = async () => {
-      try {
-        const res = await axios.get(`${API_ENDPOINT}/navbar`)
-        if (!active || !res.data?.success) return
-
-        const data = normalize(res.data.navbar)
-        setNavbar(data)
-        setOriginalNavbar(data)
-        nextId.current = data.items.length + 1
-      } catch (error) {
-        toast.error(error.response?.data?.message || 'Could not load navbar')
-      }
-    }
-
-    loadNavbar()
-
-    return () => {
-      active = false
-    }
-  }, [API_ENDPOINT])
+    setNavbar({
+      ...storedNavbar,
+      items: storedNavbar.items.map((item, index) => ({
+        ...item,
+        id: item.id ?? index + 1,
+        sortOrder: item.sortOrder ?? index,
+      })),
+    })
+  }, [storedNavbar])
 
   const saveNavbar = async () => {
-    const orders = navbar.items.map((item) => item.sortOrder)
-
-    if (new Set(orders).size !== orders.length) {
-      toast.error('Sort order values must be unique')
-      return
-    }
-
     setSaving(true)
 
     try {
@@ -89,7 +68,7 @@ const Navbar = () => {
 
       if (res.data.success) {
         toast.success(res.data.message)
-        setOriginalNavbar(navbar)
+        dispatch(setStoredNavbar(navbar))
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not save navbar')
@@ -132,19 +111,17 @@ const Navbar = () => {
     }))
 
   const addItem = () => {
-    const maxOrder = navbar.items.reduce(
-      (max, item) => Math.max(max, item.sortOrder ?? 0),
-      -1,
-    )
+    const nextId = Math.max(0, ...navbar.items.map((item) => item.id)) + 1
+    const nextOrder =
+      Math.max(-1, ...navbar.items.map((item) => item.sortOrder)) + 1
 
     const item = {
-      id: nextId.current,
+      id: nextId,
       type: 'link',
       label: 'New link',
       url: '#',
-      sortOrder: maxOrder + 1,
+      sortOrder: nextOrder,
     }
-    nextId.current += 1
 
     setNavbar((current) => ({ ...current, items: [...current.items, item] }))
   }

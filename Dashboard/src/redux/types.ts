@@ -51,3 +51,29 @@ export type PageListItem = {
 export type Page = PageListItem & {
   elements: PageElement[]
 }
+
+export type NavbarItemType = 'link' | 'drop' | 'btn'
+
+export type NavbarKid = {
+  label: string
+  url: string
+}
+
+export type NavbarItem = {
+  id: number
+  type: NavbarItemType
+  label: string
+  url?: string
+  sortOrder: number
+  kids?: NavbarKid[]
+}
+
+export type Navbar = {
+  brand: string
+  logo: string
+  align: 'flex-start' | 'center' | 'flex-end'
+  bg: string
+  fg: string
+  accent: string
+  items: NavbarItem[]
+}
