@@ -119,6 +119,10 @@ model PageElement {
   y               Int             @default(0)
   width           Int
   height          Int
+  mobileX         Int?
+  mobileY         Int?
+  mobileWidth     Int?
+  mobileHeight    Int?
   backgroundColor String?
   textColor       String?
   borderColor     String?

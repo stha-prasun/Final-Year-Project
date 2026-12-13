@@ -11,6 +11,10 @@ export class PageElementEntity {
   y!: number;
   width!: number;
   height!: number;
+  mobileX!: number | null;
+  mobileY!: number | null;
+  mobileWidth!: number | null;
+  mobileHeight!: number | null;
   backgroundColor!: string | null;
   textColor!: string | null;
   borderColor!: string | null;

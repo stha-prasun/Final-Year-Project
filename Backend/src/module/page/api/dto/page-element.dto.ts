@@ -45,6 +45,26 @@ export class PageElementDto {
   height!: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  mobileX?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  mobileY?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  mobileWidth?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  mobileHeight?: number;
+
+  @IsOptional()
   @Matches(PAGE_ELEMENT_COLOR_PATTERN)
   backgroundColor?: string | null;
 

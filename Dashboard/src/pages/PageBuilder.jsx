@@ -11,6 +11,8 @@ import { setPage as setStoredPage } from '../redux/slices/pageSlice'
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
 const PAGE_WIDTH = 1280
+const MOBILE_CANVAS_WIDTH = 390
+const MOBILE_VIEW_ZOOM = 2
 const MIN_PAGE_HEIGHT = 600
 const DEFAULT_PAGE_HEIGHT = 1100
 const MAX_PAGE_HEIGHT = 10000
@@ -62,6 +64,18 @@ const toApiElement = (element) => ({
   y: Math.round(element.y),
   width: Math.max(1, Math.round(element.width)),
   height: Math.max(1, Math.round(element.height)),
+  mobileX: Number.isFinite(element.mobileX)
+    ? Math.round(element.mobileX)
+    : null,
+  mobileY: Number.isFinite(element.mobileY)
+    ? Math.round(element.mobileY)
+    : null,
+  mobileWidth: Number.isFinite(element.mobileWidth)
+    ? Math.max(1, Math.round(element.mobileWidth))
+    : null,
+  mobileHeight: Number.isFinite(element.mobileHeight)
+    ? Math.max(1, Math.round(element.mobileHeight))
+    : null,
   backgroundColor: element.backgroundColor ?? null,
   textColor: element.textColor ?? null,
   borderColor: element.borderColor ?? null,
@@ -93,6 +107,7 @@ const PageBuilder = () => {
     elements: [],
   })
   const [selectedId, setSelectedId] = useState(null)
+  const [device, setDevice] = useState('desktop')
   const [saving, setSaving] = useState(false)
   const [heightText, setHeightText] = useState(String(DEFAULT_PAGE_HEIGHT))
   const [menuOpen, setMenuOpen] = useState(false)
@@ -104,6 +119,105 @@ const PageBuilder = () => {
   const { elements } = page
   const selectedElement =
     elements.find((element) => element.id === selectedId) ?? null
+
+  const mobileScale = MOBILE_CANVAS_WIDTH / (page.canvasWidth || PAGE_WIDTH)
+  const deviceZoom = device === 'mobile' ? MOBILE_VIEW_ZOOM : 1
+
+  const geometryKeys =
+    device === 'mobile'
+      ? {
+          x: 'mobileX',
+          y: 'mobileY',
+          width: 'mobileWidth',
+          height: 'mobileHeight',
+        }
+      : { x: 'x', y: 'y', width: 'width', height: 'height' }
+
+  const deriveMobileGeometry = (element, desktopWidth) => {
+    const scale = MOBILE_CANVAS_WIDTH / (desktopWidth || PAGE_WIDTH)
+    const mobileWidth = Math.max(1, Math.round(element.width * scale))
+    const mobileHeight = Math.max(1, Math.round(element.height * scale))
+
+    return {
+      mobileX: clamp(
+        Math.round(element.x * scale),
+        0,
+        MOBILE_CANVAS_WIDTH - mobileWidth,
+      ),
+      mobileY: Math.round(element.y * scale),
+      mobileWidth,
+      mobileHeight,
+    }
+  }
+
+  const mobileGeometry = (element) => ({
+    x: element.mobileX ?? Math.round(element.x * mobileScale),
+    y: element.mobileY ?? Math.round(element.y * mobileScale),
+    width:
+      element.mobileWidth ??
+      Math.max(1, Math.round(element.width * mobileScale)),
+    height:
+      element.mobileHeight ??
+      Math.max(1, Math.round(element.height * mobileScale)),
+  })
+
+  const activeGeometry = (element) => {
+    if (!element) return null
+    if (device === 'mobile') return mobileGeometry(element)
+    return {
+      x: element.x,
+      y: element.y,
+      width: element.width,
+      height: element.height,
+    }
+  }
+
+  const mobileCanvasHeight = Math.max(
+    Math.round(page.canvasHeight * mobileScale),
+    0,
+    ...elements.map((element) => {
+      const geometry = mobileGeometry(element)
+      return geometry.y + geometry.height
+    }),
+  )
+
+  const canvasWidth =
+    device === 'mobile' ? MOBILE_CANVAS_WIDTH : page.canvasWidth
+  const canvasHeight =
+    device === 'mobile' ? mobileCanvasHeight : page.canvasHeight
+  const selectedGeometry = activeGeometry(selectedElement)
+
+  useEffect(() => {
+    if (device !== 'mobile') return
+
+    setPage((previous) => {
+      let changed = false
+
+      const nextElements = previous.elements.map((element) => {
+        if (
+          element.mobileX != null &&
+          element.mobileY != null &&
+          element.mobileWidth != null &&
+          element.mobileHeight != null
+        ) {
+          return element
+        }
+
+        changed = true
+        const derived = deriveMobileGeometry(element, previous.canvasWidth)
+
+        return {
+          ...element,
+          mobileX: element.mobileX ?? derived.mobileX,
+          mobileY: element.mobileY ?? derived.mobileY,
+          mobileWidth: element.mobileWidth ?? derived.mobileWidth,
+          mobileHeight: element.mobileHeight ?? derived.mobileHeight,
+        }
+      })
+
+      return changed ? { ...previous, elements: nextElements } : previous
+    })
+  }, [device])
 
   useEffect(() => {
     if (!pageId) navigate('/pages', { replace: true })
@@ -174,16 +288,19 @@ const PageBuilder = () => {
   const pointOnCanvas = (clientX, clientY) => {
     const box = canvasRef.current.getBoundingClientRect()
     return {
-      x: clientX - box.left,
-      y: clientY - box.top,
+      x: (clientX - box.left) / deviceZoom,
+      y: (clientY - box.top) / deviceZoom,
     }
   }
+
+  const toDesktopPoint = (x, y) =>
+    device === 'mobile' ? { x: x / mobileScale, y: y / mobileScale } : { x, y }
 
   const addElement = (type, x, y) => {
     const defaults = ELEMENT_DEFAULTS[type]
     if (!defaults) return
 
-    const element = {
+    const base = {
       id: crypto.randomUUID(),
       type,
       text: defaults.text,
@@ -191,6 +308,10 @@ const PageBuilder = () => {
       y: Math.round(y),
       width: defaults.width,
       height: defaults.height,
+    }
+    const element = {
+      ...base,
+      ...deriveMobileGeometry(base, page.canvasWidth),
     }
 
     setPage((previous) => ({
@@ -211,11 +332,12 @@ const PageBuilder = () => {
       rect.top + rect.height / 2,
     )
     const defaults = ELEMENT_DEFAULTS[type]
+    const desktopPoint = toDesktopPoint(point.x, point.y)
 
     addElement(
       type,
-      point.x - defaults.width / 2,
-      point.y - defaults.height / 2,
+      desktopPoint.x - defaults.width / 2,
+      desktopPoint.y - defaults.height / 2,
     )
   }
 
@@ -226,7 +348,8 @@ const PageBuilder = () => {
     if (!type || !ELEMENT_DEFAULTS[type]) return
 
     const point = pointOnCanvas(event.clientX, event.clientY)
-    addElement(type, point.x, point.y)
+    const desktopPoint = toDesktopPoint(point.x, point.y)
+    addElement(type, desktopPoint.x, desktopPoint.y)
   }
 
   const updateElement = (id, changes) => {
@@ -243,15 +366,22 @@ const PageBuilder = () => {
     setSelectedId(element.id)
 
     const rect = canvasRef.current.getBoundingClientRect()
-    const offsetX = event.clientX - rect.left - element.x
-    const offsetY = event.clientY - rect.top - element.y
+    const geometry = activeGeometry(element)
+    const offsetX = (event.clientX - rect.left) / deviceZoom - geometry.x
+    const offsetY = (event.clientY - rect.top) / deviceZoom - geometry.y
 
     const move = (moveEvent) => {
       const box = canvasRef.current.getBoundingClientRect()
 
       updateElement(element.id, {
-        x: Math.max(0, Math.round(moveEvent.clientX - box.left - offsetX)),
-        y: Math.max(0, Math.round(moveEvent.clientY - box.top - offsetY)),
+        [geometryKeys.x]: Math.max(
+          0,
+          Math.round((moveEvent.clientX - box.left) / deviceZoom - offsetX),
+        ),
+        [geometryKeys.y]: Math.max(
+          0,
+          Math.round((moveEvent.clientY - box.top) / deviceZoom - offsetY),
+        ),
       })
     }
 
@@ -384,8 +514,42 @@ const PageBuilder = () => {
         </label>
 
         <div className="ml-auto flex items-center gap-4 text-sm">
+          <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label="Canvas device"
+          >
+            <button
+              type="button"
+              onClick={() => setDevice('desktop')}
+              aria-pressed={device === 'desktop'}
+              className={TOPBAR_BUTTON}
+              style={
+                device === 'desktop'
+                  ? { backgroundColor: '#aec4b8', color: '#1f2b26' }
+                  : undefined
+              }
+            >
+              Desktop
+            </button>
+            <button
+              type="button"
+              onClick={() => setDevice('mobile')}
+              aria-pressed={device === 'mobile'}
+              className={TOPBAR_BUTTON}
+              style={
+                device === 'mobile'
+                  ? { backgroundColor: '#aec4b8', color: '#1f2b26' }
+                  : undefined
+              }
+            >
+              Mobile
+            </button>
+          </div>
           <span className="hidden lg:inline">
-            Desktop page {page.canvasWidth} × {page.canvasHeight} px
+            {device === 'mobile'
+              ? `Mobile canvas ${MOBILE_CANVAS_WIDTH} px`
+              : `Desktop page ${page.canvasWidth} × ${page.canvasHeight} px`}
           </span>
           <button
             type="button"
@@ -440,10 +604,13 @@ const PageBuilder = () => {
             X
             <input
               type="number"
-              value={selectedElement?.x ?? ''}
+              value={selectedGeometry?.x ?? ''}
               onChange={(event) =>
                 updateSelected({
-                  x: Math.max(0, Number(event.target.value) || 0),
+                  [geometryKeys.x]: Math.max(
+                    0,
+                    Number(event.target.value) || 0,
+                  ),
                 })
               }
               disabled={!selectedElement}
@@ -455,10 +622,13 @@ const PageBuilder = () => {
             Y
             <input
               type="number"
-              value={selectedElement?.y ?? ''}
+              value={selectedGeometry?.y ?? ''}
               onChange={(event) =>
                 updateSelected({
-                  y: Math.max(0, Number(event.target.value) || 0),
+                  [geometryKeys.y]: Math.max(
+                    0,
+                    Number(event.target.value) || 0,
+                  ),
                 })
               }
               disabled={!selectedElement}
@@ -470,13 +640,13 @@ const PageBuilder = () => {
             W
             <input
               type="number"
-              value={selectedElement?.width ?? ''}
+              value={selectedGeometry?.width ?? ''}
               onChange={(event) =>
                 updateSelected({
-                  width: clamp(
+                  [geometryKeys.width]: clamp(
                     Math.max(0, Number(event.target.value) || 0),
                     30,
-                    page.canvasWidth,
+                    canvasWidth,
                   ),
                 })
               }
@@ -489,10 +659,13 @@ const PageBuilder = () => {
             H
             <input
               type="number"
-              value={selectedElement?.height ?? ''}
+              value={selectedGeometry?.height ?? ''}
               onChange={(event) =>
                 updateSelected({
-                  height: Math.max(0, Number(event.target.value) || 0),
+                  [geometryKeys.height]: Math.max(
+                    0,
+                    Number(event.target.value) || 0,
+                  ),
                 })
               }
               disabled={!selectedElement}
@@ -545,8 +718,11 @@ const PageBuilder = () => {
         <div className="mx-auto w-max p-4">
           <PageCanvas
             canvasRef={canvasRef}
-            width={page.canvasWidth}
-            height={page.canvasHeight}
+            device={device}
+            scale={device === 'mobile' ? mobileScale : 1}
+            zoom={deviceZoom}
+            width={canvasWidth}
+            height={canvasHeight}
             background={page.canvasBackground}
             elements={elements}
             selectedId={selectedId}
