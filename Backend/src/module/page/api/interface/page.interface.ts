@@ -60,11 +60,15 @@ export interface PageUpdateModel {
 }
 
 export interface PageRepositoryContract {
-  findPublishedAll(): Promise<PageSummaryRecord[]>;
+  findPublishedByOwner(ownerId: string): Promise<PageSummaryRecord[]>;
   findPublishedById(id: string): Promise<PageRecord | null>;
-  findAll(): Promise<PageSummaryRecord[]>;
-  findById(id: string): Promise<PageRecord | null>;
-  create(input: PageCreateModel): Promise<PageRecord>;
-  update(id: string, input: PageUpdateModel): Promise<PageRecord>;
-  remove(id: string): Promise<void>;
+  findAll(ownerId: string): Promise<PageSummaryRecord[]>;
+  findById(ownerId: string, id: string): Promise<PageRecord | null>;
+  create(ownerId: string, input: PageCreateModel): Promise<PageRecord>;
+  update(
+    ownerId: string,
+    id: string,
+    input: PageUpdateModel,
+  ): Promise<PageRecord>;
+  remove(ownerId: string, id: string): Promise<void>;
 }

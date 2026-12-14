@@ -4,6 +4,7 @@ import {
   ApiCookieAuth,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
 
@@ -110,18 +111,26 @@ const pageResponse = (schema: object, message?: string) => ({
 
 export function ApiListPages() {
   return applyDecorators(
-    ApiOperation({ summary: 'List published pages' }),
+    ApiOperation({ summary: 'List one owner’s published pages (public)' }),
+    ApiQuery({
+      name: 'ownerId',
+      required: true,
+      description: 'The user whose public site is being viewed.',
+      schema: { type: 'string', format: 'uuid' },
+    }),
     ApiResponse({
       status: 200,
-      description: 'Published pages ordered by most recently updated.',
+      description:
+        'Published pages for the owner ordered by most recently updated.',
       schema: listResponse(pageSummarySchema),
     }),
+    ApiResponse({ status: 400, description: 'Invalid or missing ownerId.' }),
   );
 }
 
 export function ApiGetPage() {
   return applyDecorators(
-    ApiOperation({ summary: 'Get one published page with elements' }),
+    ApiOperation({ summary: 'Get one published page with elements (public)' }),
     ApiParam({ name: 'id', format: 'uuid' }),
     ApiResponse({
       status: 200,
@@ -137,10 +146,12 @@ export function ApiGetPage() {
 
 export function ApiListAdminPages() {
   return applyDecorators(
-    ApiOperation({ summary: 'List all pages including drafts' }),
+    ApiOperation({
+      summary: 'List the authenticated user’s pages including drafts',
+    }),
     ApiResponse({
       status: 200,
-      description: 'All pages ordered by most recently updated.',
+      description: 'The caller’s pages ordered by most recently updated.',
       schema: listResponse(pageSummarySchema),
     }),
     ApiResponse({ status: 401, description: 'Authentication required.' }),
@@ -150,7 +161,7 @@ export function ApiListAdminPages() {
 
 export function ApiGetAdminPage() {
   return applyDecorators(
-    ApiOperation({ summary: 'Get any page with elements' }),
+    ApiOperation({ summary: 'Get one of the authenticated user’s pages' }),
     ApiParam({ name: 'id', format: 'uuid' }),
     ApiResponse({
       status: 200,
@@ -165,7 +176,7 @@ export function ApiGetAdminPage() {
 
 export function ApiCreatePage() {
   return applyDecorators(
-    ApiOperation({ summary: 'Create a page' }),
+    ApiOperation({ summary: 'Create a page for the authenticated user' }),
     ApiBody({ schema: createPageSchema }),
     ApiResponse({
       status: 201,
@@ -182,7 +193,8 @@ export function ApiCreatePage() {
 export function ApiUpdatePage() {
   return applyDecorators(
     ApiOperation({
-      summary: 'Update a page and optionally replace all elements',
+      summary:
+        'Update one of the authenticated user’s pages and optionally replace all elements',
     }),
     ApiParam({ name: 'id', format: 'uuid' }),
     ApiBody({ schema: updatePageSchema }),
@@ -201,7 +213,9 @@ export function ApiUpdatePage() {
 
 export function ApiDeletePage() {
   return applyDecorators(
-    ApiOperation({ summary: 'Delete a page and its elements' }),
+    ApiOperation({
+      summary: 'Delete one of the authenticated user’s pages and its elements',
+    }),
     ApiParam({ name: 'id', format: 'uuid' }),
     ApiResponse({
       status: 200,

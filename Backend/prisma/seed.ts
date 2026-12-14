@@ -81,7 +81,7 @@ async function main(): Promise<void> {
     );
 
     const existingNavbar = await prisma.navbar.findUnique({
-      where: { id: 'main' },
+      where: { ownerId: admin.id },
     });
 
     if (existingNavbar) {
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
     } else {
       await prisma.navbar.create({
         data: {
-          id: 'main',
+          ownerId: admin.id,
           brand: DEFAULT_NAVBAR.brand,
           logo: DEFAULT_NAVBAR.logo,
           align: DEFAULT_NAVBAR.align,

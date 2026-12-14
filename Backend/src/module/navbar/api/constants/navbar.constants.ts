@@ -1,7 +1,5 @@
 import type { NavbarEntity } from '../entities/navbar.entity.js';
 
-export const NAVBAR_SINGLETON_ID = 'main';
-
 export const NAVBAR_REPOSITORY = Symbol('NAVBAR_REPOSITORY');
 
 export const NAVBAR_ITEM_TYPES = ['link', 'drop', 'btn'] as const;

@@ -21,9 +21,13 @@ const Pages = () => {
 
   const handleCreate = async (metadata) => {
     try {
-      const response = await axios.post(`${API_ENDPOINT}/pages`, metadata, {
-        withCredentials: true,
-      })
+      const response = await axios.post(
+        `${API_ENDPOINT}/pages/admin`,
+        metadata,
+        {
+          withCredentials: true,
+        },
+      )
 
       if (response.data?.success) {
         const page = response.data.page
@@ -43,9 +47,12 @@ const Pages = () => {
     }
 
     try {
-      const response = await axios.delete(`${API_ENDPOINT}/pages/${page.id}`, {
-        withCredentials: true,
-      })
+      const response = await axios.delete(
+        `${API_ENDPOINT}/pages/admin/${page.id}`,
+        {
+          withCredentials: true,
+        },
+      )
 
       if (response.data?.success) {
         dispatch(setPages(pages.filter((item) => item.id !== page.id)))

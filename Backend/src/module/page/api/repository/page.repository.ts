@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PageStatus, Prisma } from '../../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { PAGE_MESSAGES } from '../constants/page.constants.js';
@@ -14,9 +18,9 @@ import type {
 export class PageRepository implements PageRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  findPublishedAll(): Promise<PageSummaryRecord[]> {
+  findPublishedByOwner(ownerId: string): Promise<PageSummaryRecord[]> {
     return this.prisma.page.findMany({
-      where: { status: PageStatus.published },
+      where: { ownerId, status: PageStatus.published },
       orderBy: { updatedAt: 'desc' },
     });
   }
@@ -28,23 +32,24 @@ export class PageRepository implements PageRepositoryContract {
     });
   }
 
-  findAll(): Promise<PageSummaryRecord[]> {
+  findAll(ownerId: string): Promise<PageSummaryRecord[]> {
     return this.prisma.page.findMany({
+      where: { ownerId },
       orderBy: { updatedAt: 'desc' },
     });
   }
 
-  findById(id: string): Promise<PageRecord | null> {
-    return this.prisma.page.findUnique({
-      where: { id },
+  findById(ownerId: string, id: string): Promise<PageRecord | null> {
+    return this.prisma.page.findFirst({
+      where: { id, ownerId },
       include: { elements: { orderBy: { createdAt: 'asc' } } },
     });
   }
 
-  async create(input: PageCreateModel): Promise<PageRecord> {
+  async create(ownerId: string, input: PageCreateModel): Promise<PageRecord> {
     try {
       return await this.prisma.page.create({
-        data: input,
+        data: { ...input, ownerId },
         include: { elements: { orderBy: { createdAt: 'asc' } } },
       });
     } catch (error) {
@@ -59,7 +64,20 @@ export class PageRepository implements PageRepositoryContract {
     }
   }
 
-  async update(id: string, input: PageUpdateModel): Promise<PageRecord> {
+  async update(
+    ownerId: string,
+    id: string,
+    input: PageUpdateModel,
+  ): Promise<PageRecord> {
+    const existing = await this.prisma.page.findFirst({
+      where: { id, ownerId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(PAGE_MESSAGES.NOT_FOUND);
+    }
+
     const elements =
       input.elements === undefined
         ? undefined
@@ -96,7 +114,13 @@ export class PageRepository implements PageRepositoryContract {
     }
   }
 
-  async remove(id: string): Promise<void> {
-    await this.prisma.page.delete({ where: { id } });
+  async remove(ownerId: string, id: string): Promise<void> {
+    const result = await this.prisma.page.deleteMany({
+      where: { id, ownerId },
+    });
+
+    if (result.count === 0) {
+      throw new NotFoundException(PAGE_MESSAGES.NOT_FOUND);
+    }
   }
 }

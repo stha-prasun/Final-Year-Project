@@ -2,6 +2,7 @@ export interface UploadFile {
   buffer: Buffer;
   filename: string;
   mimetype: string;
+  ownerId?: string;
 }
 
 export interface StoredFile {

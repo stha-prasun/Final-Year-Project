@@ -10,7 +10,9 @@ const useGetNavbar = () => {
 
   const fetchNavbar = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_ENDPOINT}/navbar`)
+      const response = await axios.get(`${API_ENDPOINT}/navbar`, {
+        withCredentials: true,
+      })
 
       if (response.data?.success) {
         dispatch(setNavbar(response.data.navbar))

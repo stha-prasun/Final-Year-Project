@@ -12,13 +12,14 @@ export class NavbarService {
     private readonly navbarRepository: NavbarRepositoryContract,
   ) {}
 
-  async get(): Promise<NavbarEntity> {
-    const navbar = await this.navbarRepository.find();
+  async get(ownerId: string): Promise<NavbarEntity> {
+    const navbar = await this.navbarRepository.find(ownerId);
     return navbar ? NavbarFactory.toEntity(navbar) : NavbarFactory.toDefault();
   }
 
-  async update(dto: UpdateNavbarDto): Promise<NavbarEntity> {
+  async update(ownerId: string, dto: UpdateNavbarDto): Promise<NavbarEntity> {
     const navbar = await this.navbarRepository.save(
+      ownerId,
       NavbarFactory.toWriteModel(dto),
     );
     return NavbarFactory.toEntity(navbar);

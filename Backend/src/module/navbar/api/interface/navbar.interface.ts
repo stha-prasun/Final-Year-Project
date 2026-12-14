@@ -33,6 +33,6 @@ export interface NavbarWriteModel {
 }
 
 export interface NavbarRepositoryContract {
-  find(): Promise<NavbarRecord | null>;
-  save(input: NavbarWriteModel): Promise<NavbarRecord>;
+  find(ownerId: string): Promise<NavbarRecord | null>;
+  save(ownerId: string, input: NavbarWriteModel): Promise<NavbarRecord>;
 }

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Controller,
   Post,
+  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -9,7 +10,10 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ImageService } from '../../../common/services/image.service.js';
 import { StorageProvider } from '../../../common/storage/storage.interface.js';
-import { JwtAuthGuard } from '../../auth/api/guards/jwt-auth.guard.js';
+import {
+  JwtAuthGuard,
+  type AuthenticatedRequest,
+} from '../../auth/api/guards/jwt-auth.guard.js';
 import {
   ALLOWED_IMAGE_TYPES,
   IMAGE_FIELD,
@@ -33,7 +37,10 @@ export class UploadController {
     }),
   )
   @Post('image')
-  async uploadImage(@UploadedFile() file?: Express.Multer.File) {
+  async uploadImage(
+    @Req() request: AuthenticatedRequest,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
     if (!file) {
       throw new BadRequestException(UPLOAD_MESSAGES.FILE_REQUIRED);
     }
@@ -47,6 +54,7 @@ export class UploadController {
       buffer: image.buffer,
       filename: `${Date.now()}.${image.extension}`,
       mimetype: image.mimetype,
+      ownerId: request.user.sub,
     });
 
     return {

@@ -32,7 +32,7 @@ export class MinioStorage extends StorageProvider {
   async upload(file: UploadFile): Promise<StoredFile> {
     await this.ensureReady();
 
-    const key = buildObjectKey(file.filename);
+    const key = buildObjectKey(file.filename, file.ownerId);
     await this.client.putObject(
       this.bucket,
       key,

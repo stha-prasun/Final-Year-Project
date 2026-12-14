@@ -6,11 +6,17 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../../auth/api/guards/jwt-auth.guard.js';
+import {
+  JwtAuthGuard,
+  type AuthenticatedRequest,
+} from '../../auth/api/guards/jwt-auth.guard.js';
 import { PAGE_MESSAGES } from './constants/page.constants.js';
 import { CreatePageDto } from './dto/create-page.dto.js';
+import { PublicPageQueryDto } from './dto/public-page-query.dto.js';
 import { UpdatePageDto } from './dto/update-page.dto.js';
 import { PageService } from './page.service.js';
 import {
@@ -30,34 +36,34 @@ export class PageController {
   @ApiListAdminPages()
   @UseGuards(JwtAuthGuard)
   @Get('admin')
-  async listAll() {
+  async listAll(@Req() request: AuthenticatedRequest) {
     return {
       success: true,
-      pages: await this.pageService.listAll(),
+      pages: await this.pageService.listAll(request.user.sub),
     };
   }
 
   @ApiGetAdminPage()
   @UseGuards(JwtAuthGuard)
   @Get('admin/:id')
-  async getAny(@Param('id') id: string) {
+  async getAny(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return {
       success: true,
-      page: await this.pageService.getAny(id),
+      page: await this.pageService.getAny(request.user.sub, id),
     };
   }
 
   @ApiListPages()
-  @Get()
-  async listPublished() {
+  @Get('public')
+  async listPublished(@Query() query: PublicPageQueryDto) {
     return {
       success: true,
-      pages: await this.pageService.listPublished(),
+      pages: await this.pageService.listPublished(query.ownerId),
     };
   }
 
   @ApiGetPage()
-  @Get(':id')
+  @Get('public/:id')
   async getPublished(@Param('id') id: string) {
     return {
       success: true,
@@ -67,31 +73,38 @@ export class PageController {
 
   @ApiCreatePage()
   @UseGuards(JwtAuthGuard)
-  @Post()
-  async create(@Body() dto: CreatePageDto) {
+  @Post('admin')
+  async create(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: CreatePageDto,
+  ) {
     return {
       success: true,
       message: PAGE_MESSAGES.CREATED,
-      page: await this.pageService.create(dto),
+      page: await this.pageService.create(request.user.sub, dto),
     };
   }
 
   @ApiUpdatePage()
   @UseGuards(JwtAuthGuard)
-  @Patch(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdatePageDto) {
+  @Patch('admin/:id')
+  async update(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdatePageDto,
+  ) {
     return {
       success: true,
       message: PAGE_MESSAGES.UPDATED,
-      page: await this.pageService.update(id, dto),
+      page: await this.pageService.update(request.user.sub, id, dto),
     };
   }
 
   @ApiDeletePage()
   @UseGuards(JwtAuthGuard)
-  @Delete(':id')
-  async remove(@Param('id') id: string) {
-    await this.pageService.remove(id);
+  @Delete('admin/:id')
+  async remove(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    await this.pageService.remove(request.user.sub, id);
     return {
       success: true,
       message: PAGE_MESSAGES.DELETED,

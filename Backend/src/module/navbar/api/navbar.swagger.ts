@@ -3,6 +3,7 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
 } from '@nestjs/swagger';
 
@@ -41,9 +42,33 @@ const navbarSchema = {
   },
 };
 
+export function ApiGetPublicNavbar() {
+  return applyDecorators(
+    ApiOperation({ summary: 'Get a site owner’s public navbar' }),
+    ApiQuery({
+      name: 'ownerId',
+      required: true,
+      description: 'The user whose public site is being viewed.',
+      schema: { type: 'string', format: 'uuid' },
+    }),
+    ApiResponse({
+      status: 200,
+      description: 'Navbar configuration, or the default when none exists.',
+      schema: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean', example: true },
+          navbar: navbarSchema,
+        },
+      },
+    }),
+    ApiResponse({ status: 400, description: 'Invalid or missing ownerId.' }),
+  );
+}
+
 export function ApiGetNavbar() {
   return applyDecorators(
-    ApiOperation({ summary: 'Get the navbar configuration' }),
+    ApiOperation({ summary: 'Get the authenticated user’s navbar' }),
     ApiResponse({
       status: 200,
       description: 'Current navbar configuration.',
@@ -55,12 +80,14 @@ export function ApiGetNavbar() {
         },
       },
     }),
+    ApiResponse({ status: 401, description: 'Authentication required.' }),
+    ApiCookieAuth('access_token'),
   );
 }
 
 export function ApiUpdateNavbar() {
   return applyDecorators(
-    ApiOperation({ summary: 'Replace the navbar configuration' }),
+    ApiOperation({ summary: 'Replace the authenticated user’s navbar' }),
     ApiBody({ schema: navbarSchema }),
     ApiResponse({
       status: 200,

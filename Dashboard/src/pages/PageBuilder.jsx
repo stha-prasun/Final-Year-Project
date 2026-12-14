@@ -420,7 +420,7 @@ const PageBuilder = () => {
 
     try {
       const response = await axios.patch(
-        `${API_ENDPOINT}/pages/${page.id}`,
+        `${API_ENDPOINT}/pages/admin/${page.id}`,
         {
           title: page.title.trim() || 'Untitled page',
           canvasWidth: Math.round(page.canvasWidth),

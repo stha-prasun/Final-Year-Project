@@ -20,6 +20,8 @@ model User {
   role      Role     @default(ADMIN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  pages     Page[]
+  navbar    Navbar?
 
   @@map("users")
 }
@@ -31,7 +33,8 @@ enum NavbarItemType {
 }
 
 model Navbar {
-  id        String       @id @default("main")
+  id        String       @id @default(uuid())
+  ownerId   String       @unique
   brand     String       @default("Tvashta")
   logo      String       @default("")
   align     String       @default("flex-end")
@@ -40,6 +43,7 @@ model Navbar {
   accent    String       @default("#fac461")
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   items     NavbarItem[]
 
   @@map("navbars")
@@ -90,8 +94,9 @@ enum PageElementType {
 
 model Page {
   id               String        @id @default(uuid())
+  ownerId          String
   title            String
-  slug             String        @unique
+  slug             String
   description      String        @default("")
   metaTitle        String        @default("")
   metaDescription  String        @default("")
@@ -103,8 +108,11 @@ model Page {
   publishedAt      DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
+  owner            User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   elements         PageElement[]
 
+  @@unique([ownerId, slug])
+  @@index([ownerId])
   @@index([status])
   @@index([updatedAt])
   @@map("pages")

@@ -22,7 +22,7 @@ export class LocalStorage extends StorageProvider {
   }
 
   async upload(file: UploadFile): Promise<StoredFile> {
-    const key = buildObjectKey(file.filename);
+    const key = buildObjectKey(file.filename, file.ownerId);
     const target = join(this.dir, key);
 
     await mkdir(dirname(target), { recursive: true });
