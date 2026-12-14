@@ -1,13 +1,14 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
-import { ApiLogin } from './auth.swagger.js';
+import { ApiLogin, ApiRegister } from './auth.swagger.js';
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_MS,
   AUTH_MESSAGES,
 } from './constants/auth.constants.js';
 import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -36,6 +37,22 @@ export class AuthController {
       success: true,
       message: AUTH_MESSAGES.LOGIN_SUCCESS,
       loggedInUser: user,
+    };
+  }
+
+  @ApiRegister()
+  @Post('register')
+  async register(@Body() dto: RegisterDto) {
+    const user = await this.authService.register(
+      dto.name,
+      dto.email,
+      dto.password,
+    );
+
+    return {
+      success: true,
+      message: AUTH_MESSAGES.REGISTER_SUCCESS,
+      registeredUser: user,
     };
   }
 }

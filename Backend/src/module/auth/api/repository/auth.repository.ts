@@ -12,4 +12,12 @@ export class AuthRepository implements AuthRepositoryContract {
       where: { email: { equals: email, mode: 'insensitive' } },
     });
   }
+
+  create(data: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<User> {
+    return this.prisma.user.create({ data });
+  }
 }
