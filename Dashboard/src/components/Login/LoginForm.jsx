@@ -3,7 +3,7 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useAppDispatch } from '../../redux/hooks'
 import { setLoggedInUser } from '../../redux/slices/userSlice'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -120,6 +120,16 @@ const LoginForm = () => {
           Sign in
         </button>
       </form>
+
+      <p className="mt-6 text-sm">
+        New here?{' '}
+        <Link
+          to="/register"
+          className="font-semibold underline underline-offset-2"
+        >
+          Create account
+        </Link>
+      </p>
     </>
   )
 }
