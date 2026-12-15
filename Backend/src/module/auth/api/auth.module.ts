@@ -8,6 +8,7 @@ import {
   AUTH_REPOSITORY,
 } from './constants/auth.constants.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { MailService } from './mail/mail.service.js';
 import { AuthRepository } from './repository/auth.repository.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { AuthRepository } from './repository/auth.repository.js';
   providers: [
     AuthService,
     JwtAuthGuard,
+    MailService,
     {
       provide: AUTH_REPOSITORY,
       useClass: AuthRepository,

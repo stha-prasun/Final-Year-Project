@@ -1,15 +1,19 @@
+import { createHash, randomBytes } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import { Prisma } from '../../../../generated/prisma/client.js';
 import { AUTH_MESSAGES, AUTH_REPOSITORY } from './constants/auth.constants.js';
 import { AuthFactory } from './factory/auth.factory.js';
 import type { AuthRepositoryContract } from './interface/auth.interface.js';
+import { MailService } from './mail/mail.service.js';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +21,8 @@ export class AuthService {
     @Inject(AUTH_REPOSITORY)
     private readonly authRepository: AuthRepositoryContract,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
 
   async login(email: string, password: string) {
@@ -69,5 +75,43 @@ export class AuthService {
 
       throw error;
     }
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const user = await this.authRepository.findByEmail(email);
+
+    if (!user) {
+      return;
+    }
+
+    const token = randomBytes(32).toString('hex');
+    const ttlMinutes = Number(
+      this.configService.get<string>('RESET_TOKEN_TTL_MINUTES') ?? 60,
+    );
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+    await this.authRepository.setResetToken(
+      user.id,
+      this.hashToken(token),
+      expiresAt,
+    );
+    await this.mailService.sendPasswordResetEmail(user.email, token);
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    const user = await this.authRepository.findByResetTokenHash(
+      this.hashToken(token),
+    );
+
+    if (!user) {
+      throw new BadRequestException(AUTH_MESSAGES.INVALID_RESET_TOKEN);
+    }
+
+    const passwordHash = await hash(password, 12);
+    await this.authRepository.updatePassword(user.id, passwordHash);
+  }
+
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 }

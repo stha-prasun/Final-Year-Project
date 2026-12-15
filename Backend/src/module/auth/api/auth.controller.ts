@@ -1,14 +1,21 @@
 import { Body, Controller, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
-import { ApiLogin, ApiRegister } from './auth.swagger.js';
+import {
+  ApiForgotPassword,
+  ApiLogin,
+  ApiRegister,
+  ApiResetPassword,
+} from './auth.swagger.js';
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_MS,
   AUTH_MESSAGES,
 } from './constants/auth.constants.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -53,6 +60,28 @@ export class AuthController {
       success: true,
       message: AUTH_MESSAGES.REGISTER_SUCCESS,
       registeredUser: user,
+    };
+  }
+
+  @ApiForgotPassword()
+  @Post('forgot-password')
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    await this.authService.forgotPassword(dto.email);
+
+    return {
+      success: true,
+      message: AUTH_MESSAGES.FORGOT_PASSWORD_SENT,
+    };
+  }
+
+  @ApiResetPassword()
+  @Post('reset-password')
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.authService.resetPassword(dto.token, dto.password);
+
+    return {
+      success: true,
+      message: AUTH_MESSAGES.PASSWORD_RESET_SUCCESS,
     };
   }
 }

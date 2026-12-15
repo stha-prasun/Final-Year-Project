@@ -118,6 +118,15 @@ const LoginForm = () => {
           </div>
         </div>
 
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-semibold underline underline-offset-2"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <button
           type="submit"
           className="w-full border-2 border-ink bg-marker px-4 py-3.5 text-base font-semibold text-ink transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"

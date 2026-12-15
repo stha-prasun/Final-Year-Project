@@ -20,4 +20,38 @@ export class AuthRepository implements AuthRepositoryContract {
   }): Promise<User> {
     return this.prisma.user.create({ data });
   }
+
+  setResetToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<User> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        resetTokenHash: tokenHash,
+        resetTokenExpiresAt: expiresAt,
+      },
+    });
+  }
+
+  findByResetTokenHash(tokenHash: string): Promise<User | null> {
+    return this.prisma.user.findFirst({
+      where: {
+        resetTokenHash: tokenHash,
+        resetTokenExpiresAt: { gt: new Date() },
+      },
+    });
+  }
+
+  updatePassword(userId: string, password: string): Promise<User> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        password,
+        resetTokenHash: null,
+        resetTokenExpiresAt: null,
+      },
+    });
+  }
 }

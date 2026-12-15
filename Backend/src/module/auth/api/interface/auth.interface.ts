@@ -7,6 +7,13 @@ export interface AuthRepositoryContract {
     email: string;
     password: string;
   }): Promise<User>;
+  setResetToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<User>;
+  findByResetTokenHash(tokenHash: string): Promise<User | null>;
+  updatePassword(userId: string, password: string): Promise<User>;
 }
 
 export interface JwtPayload {

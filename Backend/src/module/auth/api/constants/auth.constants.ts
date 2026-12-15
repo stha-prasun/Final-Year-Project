@@ -12,4 +12,7 @@ export const AUTH_MESSAGES = {
   REGISTER_SUCCESS: 'Account created successfully',
   EMAIL_TAKEN: 'An account with this email already exists',
   UNAUTHORIZED: 'Authentication required',
+  FORGOT_PASSWORD_SENT: 'If that email exists, a reset link has been sent',
+  INVALID_RESET_TOKEN: 'Invalid or expired reset link',
+  PASSWORD_RESET_SUCCESS: 'Password reset successfully',
 } as const;
