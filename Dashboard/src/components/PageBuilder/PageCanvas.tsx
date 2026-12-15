@@ -1,4 +1,12 @@
-const STYLES = {
+import type {
+  CSSProperties,
+  DragEvent as ReactDragEvent,
+  PointerEvent as ReactPointerEvent,
+  RefObject,
+} from 'react'
+import type { CanvasElement, PageElementType } from '../../redux/types'
+
+const STYLES: Record<PageElementType, string> = {
   heading: 'flex items-center font-bold leading-tight tracking-tight text-ink',
   text: 'flex items-center text-ink',
   button:
@@ -8,7 +16,7 @@ const STYLES = {
     'flex items-center justify-center border-2 border-ink bg-sage text-ink',
 }
 
-const BASE_FONT_SIZE = {
+const BASE_FONT_SIZE: Record<PageElementType, number> = {
   heading: 48,
   text: 18,
   button: 16,
@@ -16,7 +24,13 @@ const BASE_FONT_SIZE = {
   image: 16,
 }
 
-const resolveGeometry = (element, device, scale) => {
+type Device = 'desktop' | 'mobile'
+
+const resolveGeometry = (
+  element: CanvasElement,
+  device: Device,
+  scale: number,
+) => {
   if (device === 'mobile') {
     return {
       x: element.mobileX ?? Math.round(element.x * scale),
@@ -36,11 +50,15 @@ const resolveGeometry = (element, device, scale) => {
   }
 }
 
-const elementStyle = (element, device, scale) => {
+const elementStyle = (
+  element: CanvasElement,
+  device: Device,
+  scale: number,
+) => {
   const geometry = resolveGeometry(element, device, scale)
   const baseFontSize = BASE_FONT_SIZE[element.type] ?? 16
 
-  const style = {
+  const style: CSSProperties = {
     left: `${geometry.x}px`,
     top: `${geometry.y}px`,
     width: `${geometry.width}px`,
@@ -62,6 +80,26 @@ const elementStyle = (element, device, scale) => {
   return style
 }
 
+type PageCanvasProps = {
+  canvasRef: RefObject<HTMLDivElement | null>
+  device?: Device
+  scale?: number
+  zoom?: number
+  width: number
+  height: number
+  background: string
+  elements: CanvasElement[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+  onDeselect: () => void
+  onDragOver: (event: ReactDragEvent) => void
+  onDrop: (event: ReactDragEvent) => void
+  onElementPointerDown: (
+    element: CanvasElement,
+    event: ReactPointerEvent,
+  ) => void
+}
+
 const PageCanvas = ({
   canvasRef,
   device = 'desktop',
@@ -77,7 +115,7 @@ const PageCanvas = ({
   onDragOver,
   onDrop,
   onElementPointerDown,
-}) => {
+}: PageCanvasProps) => {
   return (
     <div
       className="mx-auto"

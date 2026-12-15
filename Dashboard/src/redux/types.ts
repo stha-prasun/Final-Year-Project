@@ -52,6 +52,38 @@ export type Page = PageListItem & {
   elements: PageElement[]
 }
 
+export type CanvasElement = {
+  id: string
+  type: PageElementType
+  text: string
+  x: number
+  y: number
+  width: number
+  height: number
+  mobileX?: number | null
+  mobileY?: number | null
+  mobileWidth?: number | null
+  mobileHeight?: number | null
+  backgroundColor?: string | null
+  textColor?: string | null
+  borderColor?: string | null
+  borderWidth?: number | null
+  cornerRadius?: number | null
+  src?: string | null
+  alt?: string | null
+  href?: string | null
+}
+
+export type PageCreateInput = {
+  title: string
+  slug: string
+  description: string
+  metaTitle: string
+  metaDescription: string
+  status: PageStatus
+  noindex: boolean
+}
+
 export type NavbarItemType = 'link' | 'drop' | 'btn'
 
 export type NavbarKid = {

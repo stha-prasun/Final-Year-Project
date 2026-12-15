@@ -1,4 +1,6 @@
-const readable = (hex) => {
+import type { Navbar } from '../../redux/types'
+
+const readable = (hex: string) => {
   const value = Number.parseInt(hex.slice(1), 16)
   const r = (value >> 16) & 255
   const g = (value >> 8) & 255
@@ -6,7 +8,7 @@ const readable = (hex) => {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#1F2B26' : '#ffffff'
 }
 
-const buildCss = ({ bg, fg, accent, align }) => `
+const buildCss = ({ bg, fg, accent, align }: Navbar) => `
 .nb-preview .nb{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:14px 20px;background:${bg};color:${fg};font:15px system-ui,sans-serif}
 .nb-preview .nb a,.nb-preview .nb summary{color:inherit;text-decoration:none;cursor:pointer;display:block;padding:6px 4px}
 .nb-preview .nb .nb-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
@@ -19,7 +21,7 @@ const buildCss = ({ bg, fg, accent, align }) => `
 .nb-preview .nb a:hover,.nb-preview .nb summary:hover{text-decoration:underline}
 `
 
-const NavbarPreview = ({ settings }) => {
+const NavbarPreview = ({ settings }: { settings: Navbar }) => {
   const items = [...settings.items].sort(
     (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
   )

@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import type {
+  PageCreateInput,
+  PageListItem,
+  PageStatus,
+} from '../../redux/types'
 
-const slugify = (value) =>
+const slugify = (value: unknown) =>
   String(value ?? '')
     .toLowerCase()
     .trim()
@@ -12,7 +18,22 @@ const FIELD =
 const LABEL = 'block text-sm font-semibold'
 const ERROR = 'mt-1 text-sm font-semibold text-[#8A1C1C]'
 
-const CreatePageModal = ({ pages, onClose, onCreate }) => {
+type CreatePageModalProps = {
+  pages: PageListItem[]
+  onClose: () => void
+  onCreate: (metadata: PageCreateInput) => void
+}
+
+type FormErrors = {
+  title?: string
+  slug?: string
+}
+
+const CreatePageModal = ({
+  pages,
+  onClose,
+  onCreate,
+}: CreatePageModalProps) => {
   const [step, setStep] = useState(1)
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
@@ -20,15 +41,15 @@ const CreatePageModal = ({ pages, onClose, onCreate }) => {
   const [description, setDescription] = useState('')
   const [metaTitle, setMetaTitle] = useState('')
   const [metaDescription, setMetaDescription] = useState('')
-  const [status, setStatus] = useState('draft')
+  const [status, setStatus] = useState<PageStatus>('draft')
   const [noindex, setNoindex] = useState(false)
-  const [errors, setErrors] = useState({})
-  const titleRef = useRef(null)
+  const [errors, setErrors] = useState<FormErrors>({})
+  const titleRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     titleRef.current?.focus()
 
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
 
@@ -42,14 +63,14 @@ const CreatePageModal = ({ pages, onClose, onCreate }) => {
     }
   }, [onClose])
 
-  const handleTitleChange = (event) => {
+  const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value
     setTitle(value)
     if (!slugTouched) setSlug(slugify(value))
     if (errors.title) setErrors((current) => ({ ...current, title: undefined }))
   }
 
-  const handleSlugChange = (event) => {
+  const handleSlugChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSlugTouched(true)
     setSlug(slugify(event.target.value))
     if (errors.slug) setErrors((current) => ({ ...current, slug: undefined }))
@@ -61,7 +82,7 @@ const CreatePageModal = ({ pages, onClose, onCreate }) => {
   )
 
   const validate = () => {
-    const nextErrors = {}
+    const nextErrors: FormErrors = {}
 
     if (!title.trim()) nextErrors.title = 'Give your page a title.'
     if (slugIsUsed) nextErrors.slug = 'Another page already uses this slug.'
@@ -283,7 +304,9 @@ const CreatePageModal = ({ pages, onClose, onCreate }) => {
                   Visibility
                   <select
                     value={status}
-                    onChange={(event) => setStatus(event.target.value)}
+                    onChange={(event) =>
+                      setStatus(event.target.value as PageStatus)
+                    }
                     className={FIELD}
                   >
                     <option value="draft">Draft</option>

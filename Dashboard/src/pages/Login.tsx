@@ -1,5 +1,5 @@
-import BrandPanel from '../components/Login/BrandPanel.jsx'
-import LoginForm from '../components/Login/LoginForm.jsx'
+import BrandPanel from '../components/Login/BrandPanel.tsx'
+import LoginForm from '../components/Login/LoginForm.tsx'
 
 const Login = () => {
   return (

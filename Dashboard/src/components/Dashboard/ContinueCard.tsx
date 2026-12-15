@@ -1,4 +1,4 @@
-import Mandala from '../shared/Mandala.jsx'
+import Mandala from '../shared/Mandala.tsx'
 
 const ContinueCard = () => {
   return (

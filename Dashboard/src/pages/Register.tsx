@@ -1,5 +1,5 @@
-import BrandPanel from '../components/Login/BrandPanel.jsx'
-import RegisterForm from '../components/Login/RegisterForm.jsx'
+import BrandPanel from '../components/Login/BrandPanel.tsx'
+import RegisterForm from '../components/Login/RegisterForm.tsx'
 
 const Register = () => {
   return (

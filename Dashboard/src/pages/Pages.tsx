@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import CreatePageModal from '../components/Pages/CreatePageModal.jsx'
-import Mandala from '../components/shared/Mandala.jsx'
-import Sidebar from '../components/shared/Sidebar.jsx'
+import CreatePageModal from '../components/Pages/CreatePageModal.tsx'
+import Mandala from '../components/shared/Mandala.tsx'
+import Sidebar from '../components/shared/Sidebar.tsx'
 import useGetAllPages from '../hooks/useGetAllPages'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { setPages } from '../redux/slices/pagesSlice'
+import type { PageCreateInput, PageListItem } from '../redux/types'
 
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
@@ -19,7 +20,7 @@ const Pages = () => {
 
   useGetAllPages()
 
-  const handleCreate = async (metadata) => {
+  const handleCreate = async (metadata: PageCreateInput) => {
     try {
       const response = await axios.post(
         `${API_ENDPOINT}/pages/admin`,
@@ -37,11 +38,15 @@ const Pages = () => {
         navigate(`/page-builder/${page.id}`)
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not create page')
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not create page',
+      )
     }
   }
 
-  const handleDelete = async (page) => {
+  const handleDelete = async (page: PageListItem) => {
     if (!window.confirm(`Delete “${page.title}”? This can’t be undone.`)) {
       return
     }
@@ -59,7 +64,11 @@ const Pages = () => {
         toast.success(response.data.message)
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not delete page')
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not delete page',
+      )
     }
   }
 

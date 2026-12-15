@@ -1,3 +1,5 @@
+import type { CanvasElement, PageElementType } from '../../redux/types'
+
 const PALETTE = [
   '#1F2B26',
   '#AEC4B8',
@@ -8,7 +10,7 @@ const PALETTE = [
   '#3E6B53',
 ]
 
-const DEFAULT_BG = {
+const DEFAULT_BG: Record<PageElementType, string> = {
   heading: '#FFFFFF',
   text: '#FFFFFF',
   button: '#FAC461',
@@ -16,7 +18,7 @@ const DEFAULT_BG = {
   image: '#AEC4B8',
 }
 
-const DEFAULT_BORDER_WIDTH = {
+const DEFAULT_BORDER_WIDTH: Record<PageElementType, number> = {
   heading: 0,
   text: 0,
   button: 2,
@@ -27,13 +29,21 @@ const DEFAULT_BORDER_WIDTH = {
 const NUMBER_FIELD =
   'w-full border-0 border-b-2 border-ink/40 bg-transparent px-0 py-1 text-base font-normal focus:border-ink focus:bg-white/40 focus:outline-none'
 
+type ColorFieldProps = {
+  label: string
+  value: string
+  fallback: string
+  onChange: (value: string) => void
+  allowTransparent?: boolean
+}
+
 const ColorField = ({
   label,
   value,
   fallback,
   onChange,
   allowTransparent = false,
-}) => {
+}: ColorFieldProps) => {
   const safeValue = /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback
 
   return (
@@ -88,7 +98,12 @@ const ColorField = ({
   )
 }
 
-const ColorPanel = ({ element, onChange }) => {
+type ColorPanelProps = {
+  element: CanvasElement
+  onChange: (patch: Partial<CanvasElement>) => void
+}
+
+const ColorPanel = ({ element, onChange }: ColorPanelProps) => {
   const defaultBg = DEFAULT_BG[element.type] || '#FFFFFF'
   const defaultBorderWidth = DEFAULT_BORDER_WIDTH[element.type] ?? 0
   const borderWidth = element.borderWidth ?? defaultBorderWidth

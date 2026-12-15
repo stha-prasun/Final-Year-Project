@@ -1,12 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
+import type {
+  DragEvent as ReactDragEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import ColorPanel from '../components/PageBuilder/ColorPanel.jsx'
-import PageCanvas from '../components/PageBuilder/PageCanvas.jsx'
+import ColorPanel from '../components/PageBuilder/ColorPanel.tsx'
+import PageCanvas from '../components/PageBuilder/PageCanvas.tsx'
 import useGetPage from '../hooks/useGetPage'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { setPage as setStoredPage } from '../redux/slices/pageSlice'
+import type { CanvasElement, PageElementType } from '../redux/types'
+
+type BuilderPage = {
+  id: string | null
+  title: string
+  canvasWidth: number
+  canvasHeight: number
+  canvasBackground: string
+  elements: CanvasElement[]
+}
+
+type GeometryKey =
+  | 'x'
+  | 'y'
+  | 'width'
+  | 'height'
+  | 'mobileX'
+  | 'mobileY'
+  | 'mobileWidth'
+  | 'mobileHeight'
 
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
@@ -18,7 +42,7 @@ const DEFAULT_PAGE_HEIGHT = 1100
 const MAX_PAGE_HEIGHT = 10000
 const CANVAS_BACKGROUND = '#FFFFFF'
 
-const ELEMENT_TYPES = [
+const ELEMENT_TYPES: { type: PageElementType; label: string }[] = [
   { type: 'heading', label: 'Heading' },
   { type: 'text', label: 'Text' },
   { type: 'button', label: 'Button' },
@@ -55,34 +79,34 @@ const TOPBAR_BUTTON =
 const CHIP =
   'cursor-grab border-2 border-dashed border-ink px-2.5 py-1 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+const clamp = (value: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, value))
 
-const toApiElement = (element) => ({
+const isFiniteNumber = (value: number | null | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+
+const toApiElement = (element: CanvasElement) => ({
   type: element.type,
   text: element.text ?? '',
   x: Math.round(element.x),
   y: Math.round(element.y),
   width: Math.max(1, Math.round(element.width)),
   height: Math.max(1, Math.round(element.height)),
-  mobileX: Number.isFinite(element.mobileX)
-    ? Math.round(element.mobileX)
-    : null,
-  mobileY: Number.isFinite(element.mobileY)
-    ? Math.round(element.mobileY)
-    : null,
-  mobileWidth: Number.isFinite(element.mobileWidth)
+  mobileX: isFiniteNumber(element.mobileX) ? Math.round(element.mobileX) : null,
+  mobileY: isFiniteNumber(element.mobileY) ? Math.round(element.mobileY) : null,
+  mobileWidth: isFiniteNumber(element.mobileWidth)
     ? Math.max(1, Math.round(element.mobileWidth))
     : null,
-  mobileHeight: Number.isFinite(element.mobileHeight)
+  mobileHeight: isFiniteNumber(element.mobileHeight)
     ? Math.max(1, Math.round(element.mobileHeight))
     : null,
   backgroundColor: element.backgroundColor ?? null,
   textColor: element.textColor ?? null,
   borderColor: element.borderColor ?? null,
-  borderWidth: Number.isFinite(element.borderWidth)
+  borderWidth: isFiniteNumber(element.borderWidth)
     ? clamp(Math.round(element.borderWidth), 0, 24)
     : null,
-  cornerRadius: Number.isFinite(element.cornerRadius)
+  cornerRadius: isFiniteNumber(element.cornerRadius)
     ? clamp(Math.round(element.cornerRadius), 0, 200)
     : null,
   src: element.src || null,
@@ -98,7 +122,7 @@ const PageBuilder = () => {
 
   useGetPage(pageId)
 
-  const [page, setPage] = useState({
+  const [page, setPage] = useState<BuilderPage>({
     id: pageId ?? null,
     title: 'Untitled page',
     canvasWidth: PAGE_WIDTH,
@@ -106,15 +130,15 @@ const PageBuilder = () => {
     canvasBackground: CANVAS_BACKGROUND,
     elements: [],
   })
-  const [selectedId, setSelectedId] = useState(null)
-  const [device, setDevice] = useState('desktop')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [saving, setSaving] = useState(false)
   const [heightText, setHeightText] = useState(String(DEFAULT_PAGE_HEIGHT))
   const [menuOpen, setMenuOpen] = useState(false)
   const [colorsOpen, setColorsOpen] = useState(false)
 
-  const canvasRef = useRef(null)
-  const viewportRef = useRef(null)
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
 
   const { elements } = page
   const selectedElement =
@@ -123,7 +147,7 @@ const PageBuilder = () => {
   const mobileScale = MOBILE_CANVAS_WIDTH / (page.canvasWidth || PAGE_WIDTH)
   const deviceZoom = device === 'mobile' ? MOBILE_VIEW_ZOOM : 1
 
-  const geometryKeys =
+  const geometryKeys = (
     device === 'mobile'
       ? {
           x: 'mobileX',
@@ -132,8 +156,12 @@ const PageBuilder = () => {
           height: 'mobileHeight',
         }
       : { x: 'x', y: 'y', width: 'width', height: 'height' }
+  ) as Record<'x' | 'y' | 'width' | 'height', GeometryKey>
 
-  const deriveMobileGeometry = (element, desktopWidth) => {
+  const deriveMobileGeometry = (
+    element: CanvasElement,
+    desktopWidth: number,
+  ) => {
     const scale = MOBILE_CANVAS_WIDTH / (desktopWidth || PAGE_WIDTH)
     const mobileWidth = Math.max(1, Math.round(element.width * scale))
     const mobileHeight = Math.max(1, Math.round(element.height * scale))
@@ -150,7 +178,7 @@ const PageBuilder = () => {
     }
   }
 
-  const mobileGeometry = (element) => ({
+  const mobileGeometry = (element: CanvasElement) => ({
     x: element.mobileX ?? Math.round(element.x * mobileScale),
     y: element.mobileY ?? Math.round(element.y * mobileScale),
     width:
@@ -161,8 +189,7 @@ const PageBuilder = () => {
       Math.max(1, Math.round(element.height * mobileScale)),
   })
 
-  const activeGeometry = (element) => {
-    if (!element) return null
+  const activeGeometry = (element: CanvasElement) => {
     if (device === 'mobile') return mobileGeometry(element)
     return {
       x: element.x,
@@ -185,11 +212,14 @@ const PageBuilder = () => {
     device === 'mobile' ? MOBILE_CANVAS_WIDTH : page.canvasWidth
   const canvasHeight =
     device === 'mobile' ? mobileCanvasHeight : page.canvasHeight
-  const selectedGeometry = activeGeometry(selectedElement)
+  const selectedGeometry = selectedElement
+    ? activeGeometry(selectedElement)
+    : null
 
   useEffect(() => {
     if (device !== 'mobile') return
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage((previous) => {
       let changed = false
 
@@ -224,15 +254,17 @@ const PageBuilder = () => {
   }, [pageId, navigate])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHeightText(String(page.canvasHeight))
   }, [page.canvasHeight])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!selectedElement) setColorsOpen(false)
   }, [selectedElement])
 
   useEffect(() => {
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
         setColorsOpen(false)
@@ -256,6 +288,7 @@ const PageBuilder = () => {
   useEffect(() => {
     if (!storedPage || storedPage.id !== pageId) return
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage({
       id: storedPage.id,
       title: storedPage.title,
@@ -267,11 +300,11 @@ const PageBuilder = () => {
     setSelectedId(null)
   }, [storedPage, pageId])
 
-  const setPageTitle = (title) => {
+  const setPageTitle = (title: string) => {
     setPage((previous) => ({ ...previous, title }))
   }
 
-  const setPageHeight = (value) => {
+  const setPageHeight = (value: string | number) => {
     const height = clamp(
       Number(value) || DEFAULT_PAGE_HEIGHT,
       MIN_PAGE_HEIGHT,
@@ -281,26 +314,26 @@ const PageBuilder = () => {
     setPage((previous) => ({ ...previous, canvasHeight: height }))
   }
 
-  const setPageBackground = (canvasBackground) => {
+  const setPageBackground = (canvasBackground: string) => {
     setPage((previous) => ({ ...previous, canvasBackground }))
   }
 
-  const pointOnCanvas = (clientX, clientY) => {
-    const box = canvasRef.current.getBoundingClientRect()
+  const pointOnCanvas = (clientX: number, clientY: number) => {
+    const box = canvasRef.current!.getBoundingClientRect()
     return {
       x: (clientX - box.left) / deviceZoom,
       y: (clientY - box.top) / deviceZoom,
     }
   }
 
-  const toDesktopPoint = (x, y) =>
+  const toDesktopPoint = (x: number, y: number) =>
     device === 'mobile' ? { x: x / mobileScale, y: y / mobileScale } : { x, y }
 
-  const addElement = (type, x, y) => {
+  const addElement = (type: PageElementType, x: number, y: number) => {
     const defaults = ELEMENT_DEFAULTS[type]
     if (!defaults) return
 
-    const base = {
+    const base: CanvasElement = {
       id: crypto.randomUUID(),
       type,
       text: defaults.text,
@@ -309,7 +342,7 @@ const PageBuilder = () => {
       width: defaults.width,
       height: defaults.height,
     }
-    const element = {
+    const element: CanvasElement = {
       ...base,
       ...deriveMobileGeometry(base, page.canvasWidth),
     }
@@ -322,7 +355,7 @@ const PageBuilder = () => {
     setSelectedId(element.id)
   }
 
-  const addAtCenter = (type) => {
+  const addAtCenter = (type: PageElementType) => {
     const viewport = viewportRef.current
     if (!viewport) return
 
@@ -341,10 +374,10 @@ const PageBuilder = () => {
     )
   }
 
-  const handleDrop = (event) => {
+  const handleDrop = (event: ReactDragEvent) => {
     event.preventDefault()
 
-    const type = event.dataTransfer.getData('new-type')
+    const type = event.dataTransfer.getData('new-type') as PageElementType
     if (!type || !ELEMENT_DEFAULTS[type]) return
 
     const point = pointOnCanvas(event.clientX, event.clientY)
@@ -352,7 +385,7 @@ const PageBuilder = () => {
     addElement(type, desktopPoint.x, desktopPoint.y)
   }
 
-  const updateElement = (id, changes) => {
+  const updateElement = (id: string, changes: Partial<CanvasElement>) => {
     setPage((previous) => ({
       ...previous,
       elements: previous.elements.map((element) =>
@@ -361,17 +394,17 @@ const PageBuilder = () => {
     }))
   }
 
-  const startMove = (element, event) => {
+  const startMove = (element: CanvasElement, event: ReactPointerEvent) => {
     event.preventDefault()
     setSelectedId(element.id)
 
-    const rect = canvasRef.current.getBoundingClientRect()
+    const rect = canvasRef.current!.getBoundingClientRect()
     const geometry = activeGeometry(element)
     const offsetX = (event.clientX - rect.left) / deviceZoom - geometry.x
     const offsetY = (event.clientY - rect.top) / deviceZoom - geometry.y
 
-    const move = (moveEvent) => {
-      const box = canvasRef.current.getBoundingClientRect()
+    const move = (moveEvent: PointerEvent) => {
+      const box = canvasRef.current!.getBoundingClientRect()
 
       updateElement(element.id, {
         [geometryKeys.x]: Math.max(
@@ -382,7 +415,7 @@ const PageBuilder = () => {
           0,
           Math.round((moveEvent.clientY - box.top) / deviceZoom - offsetY),
         ),
-      })
+      } as Partial<CanvasElement>)
     }
 
     const stop = () => {
@@ -396,11 +429,11 @@ const PageBuilder = () => {
     document.addEventListener('pointercancel', stop)
   }
 
-  const updateSelected = (changes) => {
+  const updateSelected = (changes: Partial<CanvasElement>) => {
     if (selectedId) updateElement(selectedId, changes)
   }
 
-  const deleteElement = (id) => {
+  const deleteElement = (id: string) => {
     setPage((previous) => ({
       ...previous,
       elements: previous.elements.filter((element) => element.id !== id),
@@ -442,7 +475,11 @@ const PageBuilder = () => {
         toast.success(response.data.message)
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not save page')
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not save page',
+      )
     } finally {
       setSaving(false)
     }
@@ -611,7 +648,7 @@ const PageBuilder = () => {
                     0,
                     Number(event.target.value) || 0,
                   ),
-                })
+                } as Partial<CanvasElement>)
               }
               disabled={!selectedElement}
               className={BAR_NUMBER}
@@ -629,7 +666,7 @@ const PageBuilder = () => {
                     0,
                     Number(event.target.value) || 0,
                   ),
-                })
+                } as Partial<CanvasElement>)
               }
               disabled={!selectedElement}
               className={BAR_NUMBER}
@@ -648,7 +685,7 @@ const PageBuilder = () => {
                     30,
                     canvasWidth,
                   ),
-                })
+                } as Partial<CanvasElement>)
               }
               disabled={!selectedElement}
               className={BAR_NUMBER}
@@ -666,7 +703,7 @@ const PageBuilder = () => {
                     0,
                     Number(event.target.value) || 0,
                   ),
-                })
+                } as Partial<CanvasElement>)
               }
               disabled={!selectedElement}
               className={BAR_NUMBER}

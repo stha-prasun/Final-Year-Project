@@ -1,10 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
-import Dashboard from './pages/Dashboard.jsx'
-import Login from './pages/Login.jsx'
-import Navbar from './pages/Navbar.jsx'
-import PageBuilder from './pages/PageBuilder.jsx'
-import Pages from './pages/Pages.jsx'
-import Register from './pages/Register.jsx'
+import Dashboard from './pages/Dashboard.tsx'
+import Login from './pages/Login.tsx'
+import Navbar from './pages/Navbar.tsx'
+import PageBuilder from './pages/PageBuilder.tsx'
+import Pages from './pages/Pages.tsx'
+import Register from './pages/Register.tsx'
 
 const App = () => {
   return (

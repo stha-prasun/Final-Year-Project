@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import BrandStylePanel from '../components/Navbar/BrandStylePanel.jsx'
-import ItemList from '../components/Navbar/ItemList.jsx'
-import NavbarPreview from '../components/Navbar/NavbarPreview.jsx'
-import Sidebar from '../components/shared/Sidebar.jsx'
+import BrandStylePanel from '../components/Navbar/BrandStylePanel.tsx'
+import ItemList from '../components/Navbar/ItemList.tsx'
+import NavbarPreview from '../components/Navbar/NavbarPreview.tsx'
+import Sidebar from '../components/shared/Sidebar.tsx'
 import useGetNavbar from '../hooks/useGetNavbar'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { setNavbar as setStoredNavbar } from '../redux/slices/navbarSlice'
+import type {
+  Navbar as NavbarSettings,
+  NavbarItem,
+  NavbarKid,
+} from '../redux/types'
 
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 
-const INITIAL_SETTINGS = {
+const INITIAL_SETTINGS: NavbarSettings = {
   brand: 'Tvashta',
   logo: '',
   align: 'flex-end',
@@ -39,7 +44,7 @@ const INITIAL_SETTINGS = {
 const Navbar = () => {
   const dispatch = useAppDispatch()
   const storedNavbar = useAppSelector((state) => state.navbar.navbar)
-  const [navbar, setNavbar] = useState(INITIAL_SETTINGS)
+  const [navbar, setNavbar] = useState<NavbarSettings>(INITIAL_SETTINGS)
   const [saving, setSaving] = useState(false)
 
   useGetNavbar()
@@ -47,6 +52,7 @@ const Navbar = () => {
   useEffect(() => {
     if (!storedNavbar) return
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNavbar({
       ...storedNavbar,
       items: storedNavbar.items.map((item, index) => ({
@@ -71,13 +77,17 @@ const Navbar = () => {
         dispatch(setStoredNavbar(navbar))
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not save navbar')
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not save navbar',
+      )
     } finally {
       setSaving(false)
     }
   }
 
-  const uploadLogo = async (file) => {
+  const uploadLogo = async (file: File) => {
     const formData = new FormData()
     formData.append('file', file)
 
@@ -88,10 +98,10 @@ const Navbar = () => {
     return res.data.url
   }
 
-  const updateSettings = (patch) =>
+  const updateSettings = (patch: Partial<NavbarSettings>) =>
     setNavbar((current) => ({ ...current, ...patch }))
 
-  const updateItem = (id, patch) =>
+  const updateItem = (id: number, patch: Partial<NavbarItem>) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) => {
@@ -104,7 +114,7 @@ const Navbar = () => {
       }),
     }))
 
-  const deleteItem = (id) =>
+  const deleteItem = (id: number) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.filter((item) => item.id !== id),
@@ -115,7 +125,7 @@ const Navbar = () => {
     const nextOrder =
       Math.max(-1, ...navbar.items.map((item) => item.sortOrder)) + 1
 
-    const item = {
+    const item: NavbarItem = {
       id: nextId,
       type: 'link',
       label: 'New link',
@@ -126,14 +136,18 @@ const Navbar = () => {
     setNavbar((current) => ({ ...current, items: [...current.items, item] }))
   }
 
-  const updateKid = (itemId, index, patch) =>
+  const updateKid = (
+    itemId: number,
+    index: number,
+    patch: Partial<NavbarKid>,
+  ) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === itemId
           ? {
               ...item,
-              kids: item.kids.map((kid, kidIndex) =>
+              kids: (item.kids ?? []).map((kid, kidIndex) =>
                 kidIndex === index ? { ...kid, ...patch } : kid,
               ),
             }
@@ -141,7 +155,7 @@ const Navbar = () => {
       ),
     }))
 
-  const addKid = (itemId) =>
+  const addKid = (itemId: number) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
@@ -154,14 +168,16 @@ const Navbar = () => {
       ),
     }))
 
-  const removeKid = (itemId, index) =>
+  const removeKid = (itemId: number, index: number) =>
     setNavbar((current) => ({
       ...current,
       items: current.items.map((item) =>
         item.id === itemId
           ? {
               ...item,
-              kids: item.kids.filter((_, kidIndex) => kidIndex !== index),
+              kids: (item.kids ?? []).filter(
+                (_, kidIndex) => kidIndex !== index,
+              ),
             }
           : item,
       ),

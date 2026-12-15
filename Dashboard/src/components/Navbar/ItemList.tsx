@@ -1,3 +1,6 @@
+import type { PropsWithChildren } from 'react'
+import type { NavbarItem, NavbarKid } from '../../redux/types'
+
 const FIELD =
   'w-full border-0 border-b-2 border-ink/40 bg-transparent px-0 py-1.5 text-base font-normal focus:border-ink focus:bg-white/40 focus:outline-none'
 
@@ -7,15 +10,29 @@ const ROW_GRID =
 const KID_GRID =
   'grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-center'
 
-const TYPES = [
+const TYPES: { value: NavbarItem['type']; label: string }[] = [
   { value: 'link', label: 'Link' },
   { value: 'drop', label: 'Dropdown' },
   { value: 'btn', label: 'Button' },
 ]
 
-const FieldLabel = ({ children }) => (
+const FieldLabel = ({ children }: PropsWithChildren) => (
   <span className="mb-1 block text-xs font-semibold sm:hidden">{children}</span>
 )
+
+type ItemListProps = {
+  items: NavbarItem[]
+  onAdd: () => void
+  onUpdate: (id: number, patch: Partial<NavbarItem>) => void
+  onDelete: (id: number) => void
+  onUpdateKid: (
+    itemId: number,
+    index: number,
+    patch: Partial<NavbarKid>,
+  ) => void
+  onAddKid: (itemId: number) => void
+  onRemoveKid: (itemId: number, index: number) => void
+}
 
 const ItemList = ({
   items,
@@ -25,7 +42,7 @@ const ItemList = ({
   onUpdateKid,
   onAddKid,
   onRemoveKid,
-}) => {
+}: ItemListProps) => {
   return (
     <section aria-labelledby="items-h">
       <div className="flex items-baseline justify-between gap-4 border-b-4 border-ink pb-2">
@@ -71,7 +88,9 @@ const ItemList = ({
                 <select
                   value={item.type}
                   onChange={(event) =>
-                    onUpdate(item.id, { type: event.target.value })
+                    onUpdate(item.id, {
+                      type: event.target.value as NavbarItem['type'],
+                    })
                   }
                   className={FIELD}
                 >

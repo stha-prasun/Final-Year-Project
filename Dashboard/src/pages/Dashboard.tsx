@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import ContinueCard from '../components/Dashboard/ContinueCard.jsx'
-import Sidebar from '../components/shared/Sidebar.jsx'
+import ContinueCard from '../components/Dashboard/ContinueCard.tsx'
+import Sidebar from '../components/shared/Sidebar.tsx'
 
 const PAGES = [
   { name: 'Home', status: 'Published', edited: '2 days ago' },

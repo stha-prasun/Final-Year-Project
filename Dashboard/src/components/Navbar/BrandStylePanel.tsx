@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import axios from 'axios'
 import toast from 'react-hot-toast'
+import type { Navbar } from '../../redux/types'
 
 const FIELD =
   'border-0 border-b-2 border-ink/40 bg-transparent px-0 py-1.5 text-base font-normal focus:border-ink focus:bg-white/40 focus:outline-none'
@@ -7,11 +10,21 @@ const FIELD =
 const MAX_LOGO_BYTES = 10 * 1024 * 1024
 const LOGO_TYPES = 'image/jpeg,image/png,image/webp'
 
-const BrandStylePanel = ({ settings, onChange, onUploadLogo }) => {
-  const fileRef = useRef(null)
+type BrandStylePanelProps = {
+  settings: Navbar
+  onChange: (patch: Partial<Navbar>) => void
+  onUploadLogo: (file: File) => Promise<string>
+}
+
+const BrandStylePanel = ({
+  settings,
+  onChange,
+  onUploadLogo,
+}: BrandStylePanelProps) => {
+  const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
 
-  const handleFile = async (event) => {
+  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
 
@@ -27,7 +40,11 @@ const BrandStylePanel = ({ settings, onChange, onUploadLogo }) => {
       onChange({ logo: url })
       toast.success('Logo uploaded')
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not upload logo')
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not upload logo',
+      )
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -80,7 +97,9 @@ const BrandStylePanel = ({ settings, onChange, onUploadLogo }) => {
         Menu position
         <select
           value={settings.align}
-          onChange={(event) => onChange({ align: event.target.value })}
+          onChange={(event) =>
+            onChange({ align: event.target.value as Navbar['align'] })
+          }
           className={`mt-1 w-full ${FIELD}`}
         >
           <option value="flex-end">Right</option>

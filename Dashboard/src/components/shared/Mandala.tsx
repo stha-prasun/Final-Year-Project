@@ -1,7 +1,7 @@
 const OUTER_PETALS = Array.from({ length: 16 }, (_, index) => index * 22.5)
 const INNER_PETALS = Array.from({ length: 8 }, (_, index) => index * 45)
 
-const Mandala = ({ className }) => {
+const Mandala = ({ className }: { className?: string }) => {
   return (
     <svg
       className={className}
