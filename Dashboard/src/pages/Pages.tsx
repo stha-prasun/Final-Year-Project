@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import toast from 'react-hot-toast'
-import CreatePageModal from '../components/Pages/CreatePageModal.tsx'
+import PageCardMenu from '../components/Pages/PageCardMenu.tsx'
+import PageDetailsModal from '../components/Pages/PageDetailsModal.tsx'
 import Mandala from '../components/shared/Mandala.tsx'
 import Sidebar from '../components/shared/Sidebar.tsx'
 import useGetAllPages from '../hooks/useGetAllPages'
@@ -17,6 +18,7 @@ const Pages = () => {
   const dispatch = useAppDispatch()
   const pages = useAppSelector((state) => state.pages.pages)
   const [creating, setCreating] = useState(false)
+  const [editingPage, setEditingPage] = useState<PageListItem | null>(null)
 
   useGetAllPages()
 
@@ -42,6 +44,37 @@ const Pages = () => {
         axios.isAxiosError(error)
           ? error.response?.data?.message
           : 'Could not create page',
+      )
+    }
+  }
+
+  const handleUpdate = async (metadata: PageCreateInput) => {
+    if (!editingPage) return
+
+    try {
+      const response = await axios.patch(
+        `${API_ENDPOINT}/pages/admin/${editingPage.id}`,
+        metadata,
+        {
+          withCredentials: true,
+        },
+      )
+
+      if (response.data?.success) {
+        const updated = response.data.page
+        dispatch(
+          setPages(
+            pages.map((item) => (item.id === updated.id ? updated : item)),
+          ),
+        )
+        setEditingPage(null)
+        toast.success(response.data.message)
+      }
+    } catch (error) {
+      toast.error(
+        axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : 'Could not update page',
       )
     }
   }
@@ -141,9 +174,16 @@ const Pages = () => {
                   </div>
                 </Link>
 
-                <h2 className="mt-4 truncate text-xl font-semibold">
-                  {page.title}
-                </h2>
+                <div className="mt-4 flex items-start justify-between gap-2">
+                  <h2 className="min-w-0 truncate text-xl font-semibold">
+                    {page.title}
+                  </h2>
+                  <PageCardMenu
+                    pageTitle={page.title}
+                    onEditDetails={() => setEditingPage(page)}
+                    onDelete={() => handleDelete(page)}
+                  />
+                </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                   <Link
@@ -152,13 +192,6 @@ const Pages = () => {
                   >
                     Edit
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(page)}
-                    className="font-semibold text-[#8A1C1C] underline underline-offset-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8A1C1C]"
-                  >
-                    Delete
-                  </button>
                 </div>
               </li>
             ))}
@@ -167,10 +200,17 @@ const Pages = () => {
       </main>
 
       {creating ? (
-        <CreatePageModal
+        <PageDetailsModal
           pages={pages}
           onClose={() => setCreating(false)}
           onCreate={handleCreate}
+        />
+      ) : editingPage ? (
+        <PageDetailsModal
+          pages={pages}
+          page={editingPage}
+          onClose={() => setEditingPage(null)}
+          onUpdate={handleUpdate}
         />
       ) : null}
     </div>

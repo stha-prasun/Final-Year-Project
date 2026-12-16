@@ -16,12 +16,14 @@ const slugify = (value: unknown) =>
 const FIELD =
   'mt-1.5 w-full border-2 border-ink/25 bg-white/60 px-3 py-2.5 text-base focus:border-ink focus:bg-white focus:outline-none'
 const LABEL = 'block text-sm font-semibold'
-const ERROR = 'mt-1 text-sm font-semibold text-[#8A1C1C]'
+const ERROR = 'mt-1 text-sm font-semibold text-danger'
 
-type CreatePageModalProps = {
+type PageDetailsModalProps = {
   pages: PageListItem[]
+  page?: PageListItem
   onClose: () => void
-  onCreate: (metadata: PageCreateInput) => void
+  onCreate?: (metadata: PageCreateInput) => void
+  onUpdate?: (metadata: PageCreateInput) => void
 }
 
 type FormErrors = {
@@ -29,20 +31,25 @@ type FormErrors = {
   slug?: string
 }
 
-const CreatePageModal = ({
+const PageDetailsModal = ({
   pages,
+  page,
   onClose,
   onCreate,
-}: CreatePageModalProps) => {
+  onUpdate,
+}: PageDetailsModalProps) => {
+  const isEditing = Boolean(page)
   const [step, setStep] = useState(1)
-  const [title, setTitle] = useState('')
-  const [slug, setSlug] = useState('')
-  const [slugTouched, setSlugTouched] = useState(false)
-  const [description, setDescription] = useState('')
-  const [metaTitle, setMetaTitle] = useState('')
-  const [metaDescription, setMetaDescription] = useState('')
-  const [status, setStatus] = useState<PageStatus>('draft')
-  const [noindex, setNoindex] = useState(false)
+  const [title, setTitle] = useState(page?.title ?? '')
+  const [slug, setSlug] = useState((page?.slug ?? '').replace(/^\/+/, ''))
+  const [slugTouched, setSlugTouched] = useState(isEditing)
+  const [description, setDescription] = useState(page?.description ?? '')
+  const [metaTitle, setMetaTitle] = useState(page?.metaTitle ?? '')
+  const [metaDescription, setMetaDescription] = useState(
+    page?.metaDescription ?? '',
+  )
+  const [status, setStatus] = useState<PageStatus>(page?.status ?? 'draft')
+  const [noindex, setNoindex] = useState(page?.noindex ?? false)
   const [errors, setErrors] = useState<FormErrors>({})
   const titleRef = useRef<HTMLInputElement>(null)
 
@@ -78,7 +85,9 @@ const CreatePageModal = ({
 
   const targetSlug = '/' + slug.trim()
   const slugIsUsed = pages.some(
-    (page) => (page.slug || '').toLowerCase() === targetSlug.toLowerCase(),
+    (item) =>
+      item.id !== page?.id &&
+      (item.slug || '').toLowerCase() === targetSlug.toLowerCase(),
   )
 
   const validate = () => {
@@ -94,26 +103,38 @@ const CreatePageModal = ({
   const goNext = () => {
     if (!validate()) return
 
-    if (!metaTitle) setMetaTitle(title.trim())
-    if (!metaDescription) setMetaDescription(description.trim())
+    if (!isEditing) {
+      if (!metaTitle) setMetaTitle(title.trim())
+      if (!metaDescription) setMetaDescription(description.trim())
+    }
     setStep(2)
   }
 
-  const handleCreate = () => {
+  const handleSubmit = () => {
     if (!validate()) {
       setStep(1)
       return
     }
 
-    onCreate({
+    const metadata: PageCreateInput = {
       title: title.trim(),
       slug: targetSlug,
       description: description.trim(),
-      metaTitle: metaTitle.trim() || title.trim(),
-      metaDescription: metaDescription.trim() || description.trim(),
+      metaTitle: isEditing
+        ? metaTitle.trim()
+        : metaTitle.trim() || title.trim(),
+      metaDescription: isEditing
+        ? metaDescription.trim()
+        : metaDescription.trim() || description.trim(),
       status,
       noindex,
-    })
+    }
+
+    if (isEditing) {
+      onUpdate?.(metadata)
+    } else {
+      onCreate?.(metadata)
+    }
   }
 
   return (
@@ -127,19 +148,23 @@ const CreatePageModal = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="create-page-title"
+        aria-labelledby="page-details-title"
         className="relative mx-auto my-6 w-[min(38rem,92vw)] border-2 border-ink bg-blush shadow-[8px_8px_0_#1F2B26] sm:my-10"
       >
         <header className="flex items-start justify-between gap-4 border-b-2 border-ink/20 px-6 py-5">
           <div>
             <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-ink/55">
-              New page · Step {step} of 2
+              {isEditing ? 'Page details' : 'New page'} · Step {step} of 2
             </p>
             <h2
-              id="create-page-title"
+              id="page-details-title"
               className="mt-1 font-display text-3xl leading-tight"
             >
-              {step === 1 ? 'Set the basics' : 'Make it findable'}
+              {step === 1
+                ? isEditing
+                  ? 'Edit the basics'
+                  : 'Set the basics'
+                : 'Make it findable'}
             </h2>
           </div>
           <button
@@ -377,7 +402,7 @@ const CreatePageModal = ({
             ) : (
               <button
                 type="button"
-                onClick={handleCreate}
+                onClick={handleSubmit}
                 className="inline-flex items-center gap-2 border-2 border-ink bg-marker px-5 py-2 font-semibold transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <svg
@@ -389,9 +414,13 @@ const CreatePageModal = ({
                   strokeWidth="2.4"
                   aria-hidden="true"
                 >
-                  <path d="M12 20V4M6 10l6-6 6 6" />
+                  {isEditing ? (
+                    <path d="M5 12l5 5L20 7" />
+                  ) : (
+                    <path d="M12 20V4M6 10l6-6 6 6" />
+                  )}
                 </svg>
-                Create page
+                {isEditing ? 'Save changes' : 'Create page'}
               </button>
             )}
           </div>
@@ -401,4 +430,4 @@ const CreatePageModal = ({
   )
 }
 
-export default CreatePageModal
+export default PageDetailsModal
