@@ -23,6 +23,10 @@ export class PageElementEntity {
   src!: string | null;
   alt!: string | null;
   href!: string | null;
+  contentTypeId!: string | null;
+  layout!: string | null;
+  columns!: number | null;
+  limit!: number | null;
   createdAt!: Date;
   updatedAt!: Date;
 }

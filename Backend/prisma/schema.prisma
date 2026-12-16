@@ -13,17 +13,18 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String   @default("Admin")
-  password  String
-  role      Role     @default(ADMIN)
+  id                  String        @id @default(uuid())
+  email               String        @unique
+  name                String        @default("Admin")
+  password            String
+  role                Role          @default(ADMIN)
   resetTokenHash      String?
   resetTokenExpiresAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  pages     Page[]
-  navbar    Navbar?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  pages               Page[]
+  navbar              Navbar?
+  contentTypes        ContentType[]
 
   @@map("users")
 }
@@ -92,6 +93,7 @@ enum PageElementType {
   button
   box
   image
+  collection
 }
 
 model Page {
@@ -141,10 +143,83 @@ model PageElement {
   src             String?
   alt             String?
   href            String?
+  contentTypeId   String?
+  layout          String?
+  columns         Int?
+  limit           Int?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   page            Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
 
   @@index([pageId])
   @@map("page_elements")
+}
+
+enum ContentEntryStatus {
+  draft
+  published
+}
+
+enum ContentFieldType {
+  text
+  textarea
+  richtext
+  number
+  date
+  boolean
+  select
+  email
+  url
+  image
+}
+
+model ContentType {
+  id        String         @id @default(uuid())
+  ownerId   String
+  name      String
+  slug      String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  fields    ContentField[]
+  entries   ContentEntry[]
+
+  @@unique([ownerId, slug])
+  @@index([ownerId])
+  @@map("content_types")
+}
+
+model ContentField {
+  id            String           @id @default(uuid())
+  contentTypeId String
+  label         String
+  slug          String
+  type          ContentFieldType
+  required      Boolean          @default(false)
+  options       Json?
+  sortOrder     Int
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  contentType   ContentType      @relation(fields: [contentTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([contentTypeId, slug])
+  @@index([contentTypeId, sortOrder])
+  @@map("content_fields")
+}
+
+model ContentEntry {
+  id            String             @id @default(uuid())
+  contentTypeId String
+  title         String
+  slug          String
+  status        ContentEntryStatus @default(draft)
+  data          Json
+  publishedAt   DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  contentType   ContentType        @relation(fields: [contentTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([contentTypeId, slug])
+  @@index([contentTypeId, status])
+  @@map("content_entries")
 }
