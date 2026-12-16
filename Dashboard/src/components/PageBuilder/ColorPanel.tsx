@@ -16,6 +16,7 @@ const DEFAULT_BG: Record<PageElementType, string> = {
   button: '#FAC461',
   box: '#FBC498',
   image: '#AEC4B8',
+  collection: '#F3EEE3',
 }
 
 const DEFAULT_BORDER_WIDTH: Record<PageElementType, number> = {
@@ -24,6 +25,7 @@ const DEFAULT_BORDER_WIDTH: Record<PageElementType, number> = {
   button: 2,
   box: 2,
   image: 2,
+  collection: 2,
 }
 
 const NUMBER_FIELD =

@@ -9,7 +9,13 @@ export type User = {
 
 export type PageStatus = 'draft' | 'published'
 
-export type PageElementType = 'heading' | 'text' | 'button' | 'box' | 'image'
+export type PageElementType =
+  | 'heading'
+  | 'text'
+  | 'button'
+  | 'box'
+  | 'image'
+  | 'collection'
 
 export type PageElement = {
   id: string
@@ -27,6 +33,10 @@ export type PageElement = {
   src: string | null
   alt: string | null
   href: string | null
+  contentTypeId: string | null
+  layout: string | null
+  columns: number | null
+  limit: number | null
   createdAt: string
   updatedAt: string
 }
@@ -72,6 +82,53 @@ export type CanvasElement = {
   src?: string | null
   alt?: string | null
   href?: string | null
+  contentTypeId?: string | null
+  layout?: string | null
+  columns?: number | null
+  limit?: number | null
+}
+
+export type ContentFieldType =
+  | 'text'
+  | 'textarea'
+  | 'richtext'
+  | 'number'
+  | 'date'
+  | 'boolean'
+  | 'select'
+  | 'email'
+  | 'url'
+  | 'image'
+
+export type ContentField = {
+  id: string
+  label: string
+  slug: string
+  type: ContentFieldType
+  required: boolean
+  options: string[] | null
+  sortOrder: number
+}
+
+export type ContentType = {
+  id: string
+  name: string
+  slug: string
+  createdAt: string
+  updatedAt: string
+  fields: ContentField[]
+}
+
+export type ContentEntry = {
+  id: string
+  contentTypeId: string
+  title: string
+  slug: string
+  status: 'draft' | 'published'
+  data: Record<string, unknown>
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
 }
 
 export type PageCreateInput = {

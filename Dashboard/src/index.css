@@ -60,3 +60,188 @@
   outline: 2px solid #1f2b26;
   outline-offset: 3px;
 }
+
+@layer components {
+  .btn {
+    @apply border-2 border-ink px-4 py-1.5 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+  .btn-pri {
+    @apply bg-marker hover:bg-ink hover:text-marker;
+  }
+  .btn-sm {
+    @apply px-2.5 py-1 text-sm;
+  }
+  .btn-danger {
+    @apply border-[#8A1C1C] text-[#8A1C1C] hover:bg-[#8A1C1C] hover:text-white focus-visible:outline-[#8A1C1C];
+  }
+  .btn-rail {
+    @apply border-sage text-sage hover:bg-sage hover:text-ink focus-visible:outline-marker;
+  }
+  .btn-rail-pri {
+    @apply border-marker bg-marker text-ink hover:border-white hover:bg-white focus-visible:outline-marker;
+  }
+  .btn-rail-danger {
+    @apply border-[#FFB3A7] text-[#FFB3A7] hover:bg-[#FFB3A7] hover:text-ink focus-visible:outline-[#FFB3A7];
+  }
+
+  .field {
+    @apply w-full border-0 border-b-2 border-ink/30 bg-transparent px-0 py-1.5 text-base font-normal placeholder:text-ink/50 hover:border-ink/60 focus:border-ink focus:bg-marker/10 focus:outline-none;
+  }
+  .area {
+    @apply w-full border-2 border-ink/30 bg-white p-3 text-base font-normal leading-relaxed hover:border-ink/60 focus:border-ink focus:outline-none;
+  }
+  .ttl {
+    @apply w-full border-0 border-b-2 border-transparent bg-transparent px-0 py-1 font-display text-4xl leading-tight placeholder:text-ink/35 hover:border-ink/20 focus:border-ink focus:outline-none;
+  }
+
+  .lbl {
+    @apply mb-7 block;
+  }
+  .lbl-row {
+    @apply mb-1 flex items-baseline justify-between text-sm font-semibold;
+  }
+  .lbl-m {
+    @apply text-xs font-normal text-ink/70;
+  }
+  .lbl-m.req {
+    @apply font-semibold text-ink;
+  }
+  .err {
+    @apply mt-1 block text-sm font-semibold text-[#8A1C1C];
+  }
+
+  .trow {
+    @apply flex w-full items-center justify-between gap-3 border-2 border-transparent px-3 py-2 text-left font-semibold transition hover:bg-white/60 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink;
+  }
+  .trow .n {
+    @apply text-sm font-medium;
+  }
+  .trow[aria-current="true"] {
+    @apply bg-ink text-marker hover:bg-ink;
+  }
+  .trow[aria-current="true"] .tn::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    background: #fac461;
+    transform: rotate(45deg);
+  }
+  .trow-new {
+    @apply mt-1 border-dashed border-ink;
+  }
+
+  .tab {
+    @apply -mb-0.5 border-b-4 border-transparent px-1 py-2 font-semibold text-ink/65 hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink;
+  }
+  .tab[aria-selected="true"] {
+    @apply border-marker text-ink;
+  }
+
+  .segb {
+    @apply -ml-0.5 border-2 border-ink px-3 py-1 font-semibold transition first:ml-0 hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink;
+  }
+  .segb[aria-pressed="true"] {
+    @apply bg-ink text-marker hover:bg-ink;
+  }
+
+  .item {
+    @apply grid cursor-pointer grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 border-b-2 border-ink/15 px-2 py-3 hover:bg-marker/25 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[3.5rem_minmax(0,1fr)_6.5rem_7rem];
+  }
+  .tile {
+    @apply grid h-14 w-14 place-items-center overflow-hidden border-2 border-ink font-display text-2xl;
+  }
+
+  .chip {
+    @apply w-fit px-2.5 py-0.5 text-sm font-semibold;
+  }
+  .chip-pub {
+    @apply bg-ink text-marker;
+  }
+  .chip-draft {
+    @apply border-2 border-ink px-2 py-px;
+  }
+  .chip-pub.dark {
+    @apply bg-marker text-ink;
+  }
+  .chip-draft.dark {
+    @apply border-sage text-sage;
+  }
+
+  .empty {
+    @apply relative overflow-hidden border-2 border-dashed border-ink px-6 py-14 text-center;
+  }
+
+  .fld {
+    @apply grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 border-b-2 border-ink/15 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_9rem_auto_auto];
+  }
+  .add {
+    @apply w-full border-2 border-dashed border-ink py-2.5 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink;
+  }
+
+  .dot {
+    @apply h-2.5 w-2.5 shrink-0 rotate-45 border-2 border-sage;
+  }
+  .dot.ok {
+    @apply border-marker bg-marker;
+  }
+
+  .rt {
+    @apply border-2 border-ink/30 bg-white focus-within:border-ink;
+  }
+  .tb {
+    @apply flex flex-wrap gap-1 border-b-2 border-ink/15 bg-marker/15 p-1.5;
+  }
+  .tbb {
+    @apply h-8 min-w-[2rem] px-2 text-sm font-semibold hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink;
+  }
+  .lk {
+    @apply flex items-center gap-2 border-b-2 border-ink/15 p-2;
+  }
+  .lk[hidden] {
+    display: none;
+  }
+  .re {
+    @apply min-h-[10rem] p-4 text-base leading-relaxed focus:outline-none;
+  }
+}
+
+.re:empty::before {
+  content: attr(data-ph);
+  color: rgba(31, 43, 38, 0.55);
+}
+.re h2 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.6em 0 0.3em;
+}
+.re h3 {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 0.6em 0 0.3em;
+}
+.re p,
+.re div {
+  margin: 0 0 0.7em;
+}
+.re ul {
+  list-style: disc;
+  padding-left: 1.4em;
+  margin: 0 0 0.7em;
+}
+.re ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+  margin: 0 0 0.7em;
+}
+.re blockquote {
+  margin: 0.6em 0;
+  padding-left: 14px;
+  border-left: 4px solid #fac461;
+  color: rgba(31, 43, 38, 0.75);
+}
+.re a {
+  text-decoration: underline;
+}

@@ -8,6 +8,7 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import ColorPanel from '../components/PageBuilder/ColorPanel.tsx'
 import PageCanvas from '../components/PageBuilder/PageCanvas.tsx'
+import useGetContentTypes from '../hooks/useGetContentTypes.ts'
 import useGetPage from '../hooks/useGetPage'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { setPage as setStoredPage } from '../redux/slices/pageSlice'
@@ -48,6 +49,7 @@ const ELEMENT_TYPES: { type: PageElementType; label: string }[] = [
   { type: 'button', label: 'Button' },
   { type: 'box', label: 'Container' },
   { type: 'image', label: 'Image placeholder' },
+  { type: 'collection', label: 'Collection ★' },
 ]
 
 const NAMES = {
@@ -56,6 +58,7 @@ const NAMES = {
   button: 'Button',
   box: 'Container',
   image: 'Image',
+  collection: 'Collection',
 }
 
 const ELEMENT_DEFAULTS = {
@@ -64,6 +67,7 @@ const ELEMENT_DEFAULTS = {
   button: { text: 'Click me', width: 160, height: 52 },
   box: { text: 'Container', width: 320, height: 180 },
   image: { text: 'Image placeholder', width: 360, height: 240 },
+  collection: { text: '', width: 860, height: 400 },
 }
 
 const TOPBAR_FIELD =
@@ -78,6 +82,8 @@ const TOPBAR_BUTTON =
   'border-2 border-sage/60 px-3 py-0.5 font-semibold text-sage transition hover:bg-sage hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker disabled:cursor-not-allowed disabled:opacity-50'
 const CHIP =
   'cursor-grab border-2 border-dashed border-ink px-2.5 py-1 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const CHIP_NEW =
+  'cursor-grab border-2 border-solid border-ink bg-ink px-2.5 py-1 font-semibold text-marker transition hover:bg-marker hover:text-ink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value))
@@ -112,6 +118,10 @@ const toApiElement = (element: CanvasElement) => ({
   src: element.src || null,
   alt: element.alt || null,
   href: element.href || null,
+  contentTypeId: element.contentTypeId ?? null,
+  layout: element.layout ?? null,
+  columns: element.columns ?? null,
+  limit: element.limit ?? null,
 })
 
 const PageBuilder = () => {
@@ -121,6 +131,7 @@ const PageBuilder = () => {
   const storedPage = useAppSelector((state) => state.page.page)
 
   useGetPage(pageId)
+  const { contentTypes } = useGetContentTypes()
 
   const [page, setPage] = useState<BuilderPage>({
     id: pageId ?? null,
@@ -136,6 +147,7 @@ const PageBuilder = () => {
   const [heightText, setHeightText] = useState(String(DEFAULT_PAGE_HEIGHT))
   const [menuOpen, setMenuOpen] = useState(false)
   const [colorsOpen, setColorsOpen] = useState(false)
+  const [collectionOpen, setCollectionOpen] = useState(false)
 
   const canvasRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -260,14 +272,16 @@ const PageBuilder = () => {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!selectedElement) setColorsOpen(false)
-  }, [selectedElement])
+    setColorsOpen(false)
+    setCollectionOpen(false)
+  }, [selectedElement?.id])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
         setColorsOpen(false)
+        setCollectionOpen(false)
       }
     }
 
@@ -341,6 +355,14 @@ const PageBuilder = () => {
       y: Math.round(y),
       width: defaults.width,
       height: defaults.height,
+      ...(type === 'collection'
+        ? {
+            contentTypeId: contentTypes[0]?.id ?? null,
+            layout: 'grid',
+            columns: 3,
+            limit: 3,
+          }
+        : {}),
     }
     const element: CanvasElement = {
       ...base,
@@ -614,7 +636,7 @@ const PageBuilder = () => {
               }
               onClick={() => addAtCenter(item.type)}
               title="Drag onto the page, or click to add"
-              className={CHIP}
+              className={item.type === 'collection' ? CHIP_NEW : CHIP}
             >
               {item.label}
             </button>
@@ -626,16 +648,41 @@ const PageBuilder = () => {
             {selectedElement ? NAMES[selectedElement.type] : 'Properties'}
           </h2>
 
-          <label className="flex min-w-[8rem] flex-1 items-center gap-1.5 text-sm font-semibold">
-            Text
-            <input
-              value={selectedElement?.text ?? ''}
-              onChange={(event) => updateSelected({ text: event.target.value })}
-              disabled={!selectedElement}
-              placeholder="Select an element"
-              className={BAR_FIELD}
-            />
-          </label>
+          {selectedElement?.type === 'collection' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setCollectionOpen((current) => !current)
+                setColorsOpen(false)
+              }}
+              aria-expanded={collectionOpen}
+              aria-haspopup="dialog"
+              className="flex max-w-56 items-center gap-1.5 border-2 border-ink bg-marker px-3 py-1 font-semibold transition hover:bg-ink hover:text-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <span className="shrink-0">Content</span>
+              <span className="truncate font-normal">
+                {contentTypes.find(
+                  (type) => type.id === selectedElement.contentTypeId,
+                )?.name ?? 'None'}
+              </span>
+              <span aria-hidden="true" className="text-xs">
+                ▾
+              </span>
+            </button>
+          ) : (
+            <label className="flex min-w-[8rem] flex-1 items-center gap-1.5 text-sm font-semibold">
+              Text
+              <input
+                value={selectedElement?.text ?? ''}
+                onChange={(event) =>
+                  updateSelected({ text: event.target.value })
+                }
+                disabled={!selectedElement}
+                placeholder="Select an element"
+                className={BAR_FIELD}
+              />
+            </label>
+          )}
 
           <label className="flex items-center gap-1.5 text-sm font-semibold">
             X
@@ -712,7 +759,10 @@ const PageBuilder = () => {
 
           <button
             type="button"
-            onClick={() => setColorsOpen((current) => !current)}
+            onClick={() => {
+              setColorsOpen((current) => !current)
+              setCollectionOpen(false)
+            }}
             disabled={!selectedElement}
             aria-expanded={colorsOpen}
             className="border-2 border-ink px-3 py-1 font-semibold transition enabled:hover:bg-marker disabled:opacity-50 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -729,6 +779,88 @@ const PageBuilder = () => {
             Delete
           </button>
         </div>
+
+        {collectionOpen && selectedElement?.type === 'collection' ? (
+          <div className="absolute right-4 top-full z-20 mt-1 w-[min(26rem,92vw)] border-2 border-ink bg-blush p-4 shadow-[6px_6px_0_#1F2B26]">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="font-display text-xl">Collection content</h3>
+              <button
+                type="button"
+                onClick={() => setCollectionOpen(false)}
+                className="text-xs font-semibold text-ink/60 underline underline-offset-2 transition hover:text-ink"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-sm font-semibold">Type</span>
+                <select
+                  value={selectedElement.contentTypeId ?? ''}
+                  onChange={(event) =>
+                    updateSelected({
+                      contentTypeId: event.target.value || null,
+                    })
+                  }
+                  disabled={contentTypes.length === 0}
+                  className="field"
+                >
+                  <option value="">Select type</option>
+                  {contentTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Layout</span>
+                <select
+                  value={selectedElement.layout ?? 'grid'}
+                  onChange={(event) =>
+                    updateSelected({ layout: event.target.value })
+                  }
+                  className="field"
+                >
+                  <option value="grid">Grid</option>
+                  <option value="list">List</option>
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">
+                  Columns
+                </span>
+                <select
+                  value={selectedElement.columns ?? 3}
+                  onChange={(event) =>
+                    updateSelected({ columns: Number(event.target.value) })
+                  }
+                  className="field"
+                >
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Limit</span>
+                <select
+                  value={selectedElement.limit ?? 3}
+                  onChange={(event) =>
+                    updateSelected({ limit: Number(event.target.value) })
+                  }
+                  className="field"
+                >
+                  <option value={3}>3</option>
+                  <option value={6}>6</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        ) : null}
 
         {colorsOpen && selectedElement ? (
           <div className="absolute right-4 top-full z-20 mt-1 w-[min(26rem,92vw)] border-2 border-ink bg-blush p-4 shadow-[6px_6px_0_#1F2B26]">
@@ -762,11 +894,13 @@ const PageBuilder = () => {
             height={canvasHeight}
             background={page.canvasBackground}
             elements={elements}
+            contentTypes={contentTypes}
             selectedId={selectedId}
             onSelect={setSelectedId}
             onDeselect={() => {
               setSelectedId(null)
               setColorsOpen(false)
+              setCollectionOpen(false)
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={handleDrop}
@@ -840,12 +974,12 @@ const PageBuilder = () => {
               >
                 Components
               </a>
-              <a
-                href="#"
+              <Link
+                to="/content"
                 className="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker"
               >
                 Content
-              </a>
+              </Link>
               <a
                 href="#"
                 className="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker"
