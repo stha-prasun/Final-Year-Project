@@ -5,6 +5,7 @@ import { PrismaModule } from './module/prisma/prisma.module.js';
 import { AuthModule } from './module/auth/api/auth.module.js';
 import { NavbarModule } from './module/navbar/api/navbar.module.js';
 import { PageModule } from './module/page/api/page.module.js';
+import { ContentModule } from './module/cms/api/content.module.js';
 import { UploadModule } from './module/upload/api/upload.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { UploadModule } from './module/upload/api/upload.module.js';
     AuthModule,
     NavbarModule,
     PageModule,
+    ContentModule,
     UploadModule,
   ],
 })

@@ -1,8 +1,10 @@
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -102,4 +104,20 @@ export class PageElementDto {
   @IsSafeNavUrl()
   @MaxLength(PAGE_MAX_URL_LENGTH)
   href?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  contentTypeId?: string | null;
+
+  @IsOptional()
+  @IsIn(['grid', 'list'])
+  layout?: string | null;
+
+  @IsOptional()
+  @IsIn([2, 3])
+  columns?: number | null;
+
+  @IsOptional()
+  @IsIn([3, 6])
+  limit?: number | null;
 }

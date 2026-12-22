@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import Content from './pages/Content.tsx'
 import Dashboard from './pages/Dashboard.tsx'
 import ForgotPassword from './pages/ForgotPassword.tsx'
 import Login from './pages/Login.tsx'
@@ -18,6 +19,7 @@ const App = () => {
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/navbar" element={<Navbar />} />
       <Route path="/pages" element={<Pages />} />
+      <Route path="/content" element={<Content />} />
       <Route path="/page-builder" element={<PageBuilder />} />
       <Route path="/page-builder/:id" element={<PageBuilder />} />
     </Routes>

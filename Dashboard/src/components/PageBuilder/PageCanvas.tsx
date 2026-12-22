@@ -4,7 +4,12 @@ import type {
   PointerEvent as ReactPointerEvent,
   RefObject,
 } from 'react'
-import type { CanvasElement, PageElementType } from '../../redux/types'
+import CollectionBlock from './CollectionBlock.tsx'
+import type {
+  CanvasElement,
+  ContentType,
+  PageElementType,
+} from '../../redux/types'
 
 const STYLES: Record<PageElementType, string> = {
   heading: 'flex items-center font-bold leading-tight tracking-tight text-ink',
@@ -14,6 +19,7 @@ const STYLES: Record<PageElementType, string> = {
   box: 'flex items-center justify-center border-2 border-dashed border-ink bg-blush p-4 text-ink',
   image:
     'flex items-center justify-center border-2 border-ink bg-sage text-ink',
+  collection: 'flex flex-col',
 }
 
 const BASE_FONT_SIZE: Record<PageElementType, number> = {
@@ -22,6 +28,7 @@ const BASE_FONT_SIZE: Record<PageElementType, number> = {
   button: 16,
   box: 16,
   image: 16,
+  collection: 14,
 }
 
 type Device = 'desktop' | 'mobile'
@@ -89,6 +96,7 @@ type PageCanvasProps = {
   height: number
   background: string
   elements: CanvasElement[]
+  contentTypes: ContentType[]
   selectedId: string | null
   onSelect: (id: string) => void
   onDeselect: () => void
@@ -109,6 +117,7 @@ const PageCanvas = ({
   height,
   background,
   elements,
+  contentTypes,
   selectedId,
   onSelect,
   onDeselect,
@@ -152,7 +161,11 @@ const PageCanvas = ({
             }}
             onPointerDown={(event) => onElementPointerDown(element, event)}
           >
-            {element.text}
+            {element.type === 'collection' ? (
+              <CollectionBlock element={element} contentTypes={contentTypes} />
+            ) : (
+              element.text
+            )}
           </div>
         ))}
       </div>

@@ -73,6 +73,10 @@ export class PageFactory {
       src: element.src,
       alt: element.alt,
       href: element.href,
+      contentTypeId: element.contentTypeId,
+      layout: element.layout,
+      columns: element.columns,
+      limit: element.limit,
       createdAt: element.createdAt,
       updatedAt: element.updatedAt,
     };
@@ -168,6 +172,10 @@ export class PageFactory {
       src: dto.src ?? null,
       alt: dto.alt ?? null,
       href: dto.href ?? null,
+      contentTypeId: dto.contentTypeId ?? null,
+      layout: dto.layout ?? null,
+      columns: dto.columns ?? null,
+      limit: dto.limit ?? null,
     };
   }
 }

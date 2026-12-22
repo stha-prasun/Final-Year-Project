@@ -28,6 +28,10 @@ export interface PageElementWriteModel {
   src: string | null;
   alt: string | null;
   href: string | null;
+  contentTypeId: string | null;
+  layout: string | null;
+  columns: number | null;
+  limit: number | null;
 }
 
 export interface PageCreateModel {
