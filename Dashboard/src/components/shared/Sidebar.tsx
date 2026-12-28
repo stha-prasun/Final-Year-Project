@@ -4,9 +4,7 @@ const NAV_ITEMS = [
   { label: 'Home', to: '/dashboard' },
   { label: 'Pages', to: '/pages', matches: ['/pages', '/page-builder'] },
   { label: 'Navbar', to: '/navbar' },
-  { label: 'Components' },
   { label: 'Content', to: '/content', matches: ['/content'] },
-  { label: 'Media' },
   { label: 'Settings' },
 ]
 
