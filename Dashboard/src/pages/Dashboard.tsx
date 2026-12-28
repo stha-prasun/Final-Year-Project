@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import ContinueCard from '../components/Dashboard/ContinueCard.tsx'
+import Footer from '../components/shared/Footer.tsx'
 import Sidebar from '../components/shared/Sidebar.tsx'
 
 const PAGES = [
@@ -27,7 +28,7 @@ const Dashboard = () => {
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:flex-row">
       <Sidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
+      <main className="flex min-w-0 flex-1 flex-col px-6 pt-8 pb-2 sm:px-10 lg:pt-12 lg:pb-2">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-sm font-medium">{today}</p>
@@ -224,6 +225,8 @@ const Dashboard = () => {
             </section>
           </div>
         </div>
+
+        <Footer />
       </main>
     </div>
   )

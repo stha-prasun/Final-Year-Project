@@ -3,6 +3,7 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import BrandStylePanel from '../components/Navbar/BrandStylePanel.tsx'
 import ItemList from '../components/Navbar/ItemList.tsx'
+import Footer from '../components/shared/Footer.tsx'
 import NavbarPreview from '../components/Navbar/NavbarPreview.tsx'
 import Sidebar from '../components/shared/Sidebar.tsx'
 import useGetNavbar from '../hooks/useGetNavbar'
@@ -187,7 +188,7 @@ const Navbar = () => {
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:flex-row">
       <Sidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
+      <main className="flex min-w-0 flex-1 flex-col px-6 pt-8 pb-2 sm:px-10 lg:pt-12 lg:pb-2">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="font-display text-5xl leading-tight sm:text-6xl">
@@ -243,6 +244,8 @@ const Navbar = () => {
             />
           </div>
         </div>
+
+        <Footer />
       </main>
     </div>
   )
