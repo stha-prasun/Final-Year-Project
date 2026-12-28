@@ -5,6 +5,7 @@ const NAV_ITEMS = [
   { label: 'Pages', to: '/pages', matches: ['/pages', '/page-builder'] },
   { label: 'Navbar', to: '/navbar' },
   { label: 'Content', to: '/content', matches: ['/content'] },
+  { label: 'Backup', to: '/backup' },
   { label: 'Settings' },
 ]
 

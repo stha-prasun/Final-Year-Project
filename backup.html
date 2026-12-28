@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backup and restore – Tvashta</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Rozha One"', 'serif'],
+            sans: ['Hind', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#1F2B26',
+            sage: '#AEC4B8',
+            marker: '#FAC461',
+            blush: '#FBC498',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      .btn { @apply border-2 border-ink px-5 py-2 font-semibold transition hover:bg-marker focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent; }
+      .btn-pri { @apply bg-marker hover:bg-ink hover:text-marker disabled:hover:bg-marker disabled:hover:text-ink; }
+      .btn-dark { @apply border-ink bg-ink text-marker hover:bg-marker hover:text-ink; }
+      .link { @apply font-semibold underline underline-offset-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink; }
+    }
+    .nav-active::before { content: ""; width: 8px; height: 8px; background: #FAC461; transform: rotate(45deg); flex: none; }
+    #toast { transition: opacity .2s, transform .2s; }
+    @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+  </style>
+</head>
+
+<body class="bg-sage font-sans text-ink antialiased">
+
+  <!-- Mandala, used in the drop area -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <path id="petal-outer" d="M200 8 C224 44 224 88 200 122 C176 88 176 44 200 8Z"/>
+      <path id="petal-inner" d="M200 126 C218 142 218 160 200 172 C182 160 182 142 200 126Z"/>
+    </defs>
+    <symbol id="mandala" viewBox="0 0 400 400" fill="none" stroke="#1F2B26" stroke-width="1.2">
+      <g stroke-opacity=".7"><circle cx="200" cy="200" r="197"/><circle cx="200" cy="200" r="191"/></g>
+      <use href="#petal-outer"/>
+      <use href="#petal-outer" transform="rotate(22.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(45 200 200)"/>
+      <use href="#petal-outer" transform="rotate(67.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(90 200 200)"/>
+      <use href="#petal-outer" transform="rotate(112.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(135 200 200)"/>
+      <use href="#petal-outer" transform="rotate(157.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(180 200 200)"/>
+      <use href="#petal-outer" transform="rotate(202.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(225 200 200)"/>
+      <use href="#petal-outer" transform="rotate(247.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(270 200 200)"/>
+      <use href="#petal-outer" transform="rotate(292.5 200 200)"/>
+      <use href="#petal-outer" transform="rotate(315 200 200)"/>
+      <use href="#petal-outer" transform="rotate(337.5 200 200)"/>
+      <circle cx="200" cy="200" r="78" fill="#FBC498"/>
+      <circle cx="200" cy="200" r="84" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+      <g fill="#FAC461">
+        <use href="#petal-inner"/>
+        <use href="#petal-inner" transform="rotate(45 200 200)"/>
+        <use href="#petal-inner" transform="rotate(90 200 200)"/>
+        <use href="#petal-inner" transform="rotate(135 200 200)"/>
+        <use href="#petal-inner" transform="rotate(180 200 200)"/>
+        <use href="#petal-inner" transform="rotate(225 200 200)"/>
+        <use href="#petal-inner" transform="rotate(270 200 200)"/>
+        <use href="#petal-inner" transform="rotate(315 200 200)"/>
+      </g>
+      <circle cx="200" cy="200" r="26" fill="#AEC4B8"/>
+      <circle cx="200" cy="200" r="9" fill="#1F2B26"/>
+    </symbol>
+  </svg>
+
+  <div class="flex min-h-screen flex-col lg:flex-row">
+
+    <!-- Sidebar -->
+    <div class="flex flex-col lg:sticky lg:top-0 lg:h-screen lg:flex-row">
+      <aside class="flex flex-col bg-ink text-sage lg:w-60">
+        <div class="flex items-baseline gap-3 px-6 pt-6 lg:block lg:pt-8">
+          <span lang="sa" class="font-display text-5xl leading-[1.25] text-marker lg:text-6xl">त्वष्टा</span>
+          <span class="text-sm font-semibold text-white lg:mt-1 lg:block">Tvashta</span>
+        </div>
+
+        <nav aria-label="Main" class="flex gap-1 overflow-x-auto px-4 py-4 lg:mt-6 lg:flex-1 lg:flex-col lg:overflow-visible lg:px-3">
+          <a href="dashboard.html" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Home</a>
+          <a href="pages.html" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Pages</a>
+          <a href="navbar-builder.html" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Navbar</a>
+          <a href="component-builder.html" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Components</a>
+          <a href="content.html" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Content</a>
+          <a href="#" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Media</a>
+          <a href="backup.html" aria-current="page" class="nav-active flex items-center gap-3 whitespace-nowrap px-3 py-2 font-semibold text-marker">Backup</a>
+          <a href="#" class="px-3 py-2 font-medium hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-marker">Settings</a>
+        </nav>
+
+        <div class="hidden items-center gap-3 border-t border-sage/30 px-6 py-5 lg:flex">
+          <span class="grid h-9 w-9 place-items-center bg-marker font-bold text-ink" aria-hidden="true">P</span>
+          <div class="leading-tight">
+            <p class="font-semibold text-white">Prasun</p>
+            <p class="text-sm">Owner</p>
+          </div>
+        </div>
+      </aside>
+      <div class="h-1.5 bg-marker lg:h-auto lg:w-1.5" aria-hidden="true"></div>
+    </div>
+
+    <!-- Main -->
+    <main class="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
+
+      <header>
+        <h1 class="font-display text-5xl leading-tight sm:text-6xl">Backup and restore</h1>
+        <p class="mt-2 max-w-lg">Keep a copy of your site in one file, and bring it back whenever you need it.</p>
+      </header>
+
+      <!-- Status -->
+      <section aria-label="Backup status" class="mt-8 flex flex-wrap items-center justify-between gap-6 border-2 border-ink bg-white px-6 py-5">
+        <div>
+          <p class="text-sm font-semibold">Last backup</p>
+          <p id="lastBackup" class="font-display text-3xl leading-tight">Never</p>
+          <p id="nudge" class="mt-1 text-sm"></p>
+        </div>
+        <div class="w-full max-w-xs">
+          <p class="flex justify-between gap-3 text-sm font-semibold"><span>Browser storage</span><span id="usageText"></span></p>
+          <div class="mt-1 h-3 border-2 border-ink bg-white" role="img" id="usageMeter"><div id="usageBar" class="h-full bg-marker" style="width:0%"></div></div>
+          <p id="usageNote" class="mt-1 text-sm"></p>
+        </div>
+      </section>
+
+      <div class="mt-6 grid gap-6 xl:grid-cols-2">
+
+        <!-- Back up -->
+        <section aria-labelledby="backup-h" class="bg-blush p-6 sm:p-8">
+          <h2 id="backup-h" class="font-display text-3xl leading-tight">Back up your site</h2>
+          <p class="mt-2">You get one file with everything you tick below. Keep it somewhere safe, like your computer or a cloud drive.</p>
+          <ul id="includeList" class="mt-5 border-t-2 border-ink/20"></ul>
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <button id="downloadBtn" type="button" class="btn btn-pri">Download backup</button>
+            <span id="sizeNote" class="text-sm"></span>
+          </div>
+        </section>
+
+        <!-- Restore -->
+        <section aria-labelledby="restore-h" class="border-2 border-ink bg-white p-6 sm:p-8">
+          <h2 id="restore-h" class="font-display text-3xl leading-tight">Restore from a backup</h2>
+          <p class="mt-2">Choose a backup file you made earlier. You'll see what's inside before anything changes.</p>
+
+          <div id="drop" class="relative mt-5 overflow-hidden border-2 border-dashed border-ink px-6 py-10 text-center transition">
+            <svg class="pointer-events-none absolute -bottom-20 -right-20 w-52" viewBox="0 0 400 400" aria-hidden="true"><use href="#mandala"/></svg>
+            <div class="relative">
+              <p class="font-semibold">Drop a backup file here</p>
+              <p class="my-1 text-sm">or</p>
+              <label class="btn btn-dark inline-block cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+                Choose a file
+                <input id="file" type="file" accept=".json,application/json" class="sr-only" />
+              </label>
+            </div>
+          </div>
+
+          <p id="restoreMsg" role="alert" class="mt-4 hidden border-l-4 border-[#8A1C1C] bg-[#8A1C1C]/10 px-3 py-2 text-sm font-semibold text-[#8A1C1C]"></p>
+          <div id="preview" class="mt-6 hidden"></div>
+        </section>
+      </div>
+
+      <!-- Safety copy / undo -->
+      <section id="undoBox" aria-live="polite" class="mt-6 hidden flex-wrap items-center justify-between gap-4 border-2 border-dashed border-ink px-6 py-5"></section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-5 bg-ink px-5 py-2.5 font-semibold text-marker opacity-0"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const SITE_NAME = "Harbor Coffee";
+const FORMAT_VERSION = 1;
+const META_KEY = "tvashta-backup-meta";   // when the last backup was made
+const UNDO_KEY = "tvashta-undo";          // safety copy taken just before a restore
+const QUOTA = 5 * 1000 * 1000;            // browsers allow about 5 MB per site
+const MAX_FILE = 25 * 1024 * 1024;
+
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+const kb = (n) => n < 1000 ? n + " B" : n < 1e6 ? (n / 1000).toFixed(n < 1e4 ? 1 : 0) + " KB" : (n / 1e6).toFixed(1) + " MB";
+const fmt = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "Just now";
+  if (m < 60) return plural(m, "minute", "minutes") + " ago";
+  const h = Math.round(m / 60); if (h < 24) return plural(h, "hour", "hours") + " ago";
+  const d = Math.round(h / 24); return d === 1 ? "Yesterday" : d + " days ago";
+}
+
+/* ---------- What a backup holds ---------- */
+// Each part of the site is stored under one key. Replace these with requests to your backend when you have one.
+
+const PARTS = [
+  { id: "pages", key: "tvashta-pages", name: "Pages",
+    valid: (v) => Array.isArray(v) && v.every((p) => p && typeof p.id === "string" && Array.isArray(p.elements)),
+    empty: (v) => v.length === 0,
+    describe: (v) => plural(v.length, "page", "pages") },
+  { id: "content", key: "tvashta-content", name: "Content",
+    valid: (v) => v && Array.isArray(v.types) && v.entries && typeof v.entries === "object",
+    empty: (v) => v.types.length === 0,
+    describe: (v) => plural(v.types.length, "content type", "content types") + ", " + plural(Object.values(v.entries).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0), "entry", "entries") },
+  { id: "navbar", key: "tvashta-navbar", name: "Navbar",
+    valid: (v) => v && Array.isArray(v.items),
+    empty: () => false,
+    describe: (v) => plural(v.items.length, "menu item", "menu items") },
+  { id: "components", key: "tvashta-components", name: "Components",
+    valid: (v) => Array.isArray(v) && v.every((c) => c && c.root),
+    empty: (v) => v.length === 0,
+    describe: (v) => plural(v.length, "saved component", "saved components") }
+];
+
+// What this browser holds right now, for one part
+function current(part) {
+  const raw = localStorage.getItem(part.key);
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw);
+    if (!part.valid(value) || part.empty(value)) return null;
+    return { value, raw, size: raw.length, text: part.describe(value) };
+  } catch (e) { return null; }
+}
+
+// A short fingerprint, so we can tell whether anything changed since the last backup
+function fingerprint(ids) {
+  let h = 5381;
+  PARTS.filter((p) => ids.includes(p.id)).forEach((p) => {
+    const raw = localStorage.getItem(p.key) || "";
+    for (let i = 0; i < raw.length; i++) h = ((h << 5) + h + raw.charCodeAt(i)) | 0;
+  });
+  return String(h);
+}
+
+const readMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY)); } catch (e) { return null; } };
+const readUndo = () => { try { return JSON.parse(localStorage.getItem(UNDO_KEY)); } catch (e) { return null; } };
+
+let toastTimer;
+function toast(message) {
+  const el = $("#toast"); el.textContent = message;
+  el.classList.remove("translate-y-5", "opacity-0");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("translate-y-5", "opacity-0"), 2600);
+}
+
+/* ---------- Status and the list of what to back up ---------- */
+
+function renderStatus() {
+  const meta = readMeta();
+  if (!meta) {
+    $("#lastBackup").textContent = "Never";
+    $("#nudge").textContent = "You haven't made a backup yet. It's a good idea to make one before big changes.";
+  } else {
+    $("#lastBackup").textContent = ago(meta.at);
+    const days = (Date.now() - new Date(meta.at)) / 864e5;
+    const changed = fingerprint(meta.ids) !== meta.fp;
+    $("#nudge").textContent = fmt(meta.at) + ". " + (changed
+      ? "You've made changes since then."
+      : days > 14 ? "Nothing has changed, but this backup is getting old." : "Nothing has changed since.");
+  }
+
+  let used = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("tvashta-")) used += k.length + (localStorage.getItem(k) || "").length;
+  }
+  const pct = Math.min(100, Math.round((used / QUOTA) * 100));
+  $("#usageText").textContent = kb(used) + " of about 5 MB";
+  $("#usageBar").style.width = Math.max(pct, used ? 2 : 0) + "%";
+  $("#usageBar").className = "h-full " + (pct >= 80 ? "bg-[#8A1C1C]" : "bg-marker");
+  $("#usageMeter").setAttribute("aria-label", "Browser storage used: " + pct + " percent");
+  $("#usageNote").textContent = pct >= 80 ? "Storage is almost full. Download a backup, then remove large images." : "Plenty of room left.";
+}
+
+function renderInclude() {
+  $("#includeList").innerHTML = PARTS.map((p) => {
+    const c = current(p);
+    return `<li class="flex items-start gap-3 border-b-2 border-ink/20 py-3">
+      <input type="checkbox" id="inc-${p.id}" class="mt-1 h-5 w-5 shrink-0 accent-ink disabled:opacity-40" data-inc="${p.id}" ${c ? "checked" : "disabled"}>
+      <label for="inc-${p.id}" class="min-w-0 flex-1"><b class="block font-semibold">${p.name}</b><span class="text-sm">${c ? esc(c.text) : "Nothing saved yet"}</span></label>
+      <span class="text-sm">${c ? kb(c.size) : ""}</span></li>`;
+  }).join("");
+  updateSize();
+}
+
+const chosen = () => PARTS.filter((p) => { const box = $("#inc-" + p.id); return box && box.checked && !box.disabled; });
+function updateSize() {
+  const parts = chosen(), total = parts.reduce((n, p) => n + current(p).size, 0);
+  $("#downloadBtn").disabled = parts.length === 0;
+  $("#sizeNote").textContent = parts.length ? "About " + kb(total) : "Tick at least one part to back up.";
+}
+$("#includeList").addEventListener("change", updateSize);
+
+/* ---------- Download ---------- */
+
+$("#downloadBtn").addEventListener("click", () => {
+  const parts = chosen(); if (!parts.length) return;
+  const data = {}; parts.forEach((p) => { data[p.id] = current(p).value; });
+  const file = { app: "tvashta", version: FORMAT_VERSION, created: new Date().toISOString(), site: SITE_NAME, data };
+  const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "tvashta-backup-" + file.created.slice(0, 10) + ".json";
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+  const ids = parts.map((p) => p.id);
+  try { localStorage.setItem(META_KEY, JSON.stringify({ at: file.created, ids, fp: fingerprint(ids) })); } catch (e) {}
+  renderStatus();
+  toast("Backup downloaded.");
+});
+
+/* ---------- Choosing a backup file ---------- */
+
+let pending = null, armed = false, armTimer;
+
+function showError(message) {
+  const box = $("#restoreMsg");
+  box.textContent = message; box.classList.toggle("hidden", !message);
+}
+
+async function readFile(file) {
+  showError(""); $("#preview").classList.add("hidden"); pending = null; armed = false;
+  if (!file) return;
+  if (file.size > MAX_FILE) return showError("This file is too large to be one of our backups.");
+
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); }
+  catch (e) { return showError("This file can't be read. Choose a backup file made on this page."); }
+
+  if (!parsed || parsed.app !== "tvashta" || typeof parsed.data !== "object" || !parsed.data)
+    return showError("This doesn't look like a Tvashta backup. Choose a file you downloaded from this page.");
+  if (typeof parsed.version !== "number" || parsed.version > FORMAT_VERSION)
+    return showError("This backup was made by a newer version and can't be restored here.");
+
+  const found = {}, skipped = [];
+  PARTS.forEach((p) => {
+    if (!(p.id in parsed.data)) return;
+    const v = parsed.data[p.id];
+    if (p.valid(v)) found[p.id] = { value: v, text: p.describe(v) }; else skipped.push(p.name);
+  });
+  if (!Object.keys(found).length)
+    return showError(skipped.length ? "The data in this file is damaged, so nothing can be restored." : "This backup has no site data in it.");
+
+  pending = { name: file.name, created: parsed.created, site: parsed.site, found, skipped };
+  renderPreview();
+}
+
+function renderPreview() {
+  const p = pending, box = $("#preview");
+  const rows = PARTS.filter((part) => p.found[part.id]).map((part) => {
+    const now = current(part);
+    return `<li class="flex items-start gap-3 border-b-2 border-ink/20 py-3">
+      <input type="checkbox" id="res-${part.id}" data-res="${part.id}" checked class="mt-1 h-5 w-5 shrink-0 accent-ink">
+      <label for="res-${part.id}" class="min-w-0 flex-1"><b class="block font-semibold">${part.name}</b>
+        <span class="block text-sm">In this backup: ${esc(p.found[part.id].text)}</span>
+        <span class="block text-sm">Right now: ${now ? esc(now.text) : "nothing saved"}</span></label></li>`;
+  }).join("");
+
+  box.innerHTML = `<div class="bg-ink p-5 text-sage">
+      <p class="text-sm">Backup file</p><p class="break-all font-semibold text-white">${esc(p.name)}</p>
+      <p class="mt-1 text-sm">${p.created ? "Made on " + esc(fmt(p.created)) : "Date unknown"}${p.site ? ", for " + esc(p.site) : ""}</p></div>
+    <p class="mt-5 text-sm font-semibold">Choose what to restore</p>
+    <ul class="border-t-2 border-ink/20">${rows}</ul>
+    ${p.skipped.length ? `<p class="mt-3 text-sm font-semibold text-[#8A1C1C]">Skipped, because the data was damaged: ${esc(p.skipped.join(", "))}.</p>` : ""}
+    <p class="mt-5 border-l-4 border-marker bg-marker/20 p-3 text-sm">Restoring replaces what you have now for the parts you tick. We save a safety copy first, so you can undo.</p>
+    <div class="mt-5 flex flex-wrap gap-3"><button id="restoreBtn" type="button" class="btn btn-pri">Restore selected</button><button id="cancelBtn" type="button" class="btn">Cancel</button></div>`;
+  box.classList.remove("hidden");
+}
+
+$("#file").addEventListener("change", (e) => { readFile(e.target.files[0]); e.target.value = ""; });
+
+const drop = $("#drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("bg-marker/30"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("bg-marker/30")));
+drop.addEventListener("drop", (e) => { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
+// A file dropped anywhere else shouldn't make the browser open it
+["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => e.preventDefault()));
+
+/* ---------- Restoring ---------- */
+
+const snapshot = () => Object.fromEntries(PARTS.map((p) => [p.key, localStorage.getItem(p.key)]));
+function putBack(snap) {
+  Object.entries(snap).forEach(([key, raw]) => { try { raw === null ? localStorage.removeItem(key) : localStorage.setItem(key, raw); } catch (e) {} });
+}
+
+$("#preview").addEventListener("change", (e) => {
+  if (!e.target.dataset.res) return;
+  armed = false; const b = $("#restoreBtn"); if (b) b.textContent = "Restore selected";
+});
+
+$("#preview").addEventListener("click", (e) => {
+  if (e.target.id === "cancelBtn") { pending = null; armed = false; $("#preview").classList.add("hidden"); showError(""); return; }
+  if (e.target.id !== "restoreBtn") return;
+
+  const picks = PARTS.filter((p) => pending.found[p.id] && $("#res-" + p.id).checked);
+  if (!picks.length) return showError("Tick at least one part to restore.");
+  showError("");
+
+  // Two clicks, because this replaces what is there now
+  if (!armed) {
+    armed = true; e.target.textContent = "Click again to replace " + picks.map((p) => p.name.toLowerCase()).join(", ");
+    clearTimeout(armTimer); armTimer = setTimeout(() => { armed = false; const b = $("#restoreBtn"); if (b) b.textContent = "Restore selected"; }, 8000);
+    return;
+  }
+  clearTimeout(armTimer); armed = false;
+
+  const before = snapshot();
+  let safe = true;
+  try { localStorage.setItem(UNDO_KEY, JSON.stringify({ created: new Date().toISOString(), data: before })); } catch (err) { safe = false; }
+  if (!safe && !confirm("There isn't enough room to save a safety copy first, so this restore couldn't be undone. Restore anyway?")) return;
+
+  try { picks.forEach((p) => localStorage.setItem(p.key, JSON.stringify(pending.found[p.id].value))); }
+  catch (err) { putBack(before); renderAll(); return showError("There isn't enough storage room for this backup. Nothing was changed."); }
+
+  const done = picks.map((p) => p.name.toLowerCase()).join(", ");
+  pending = null; $("#preview").classList.add("hidden");
+  renderAll(); toast("Restored " + done + ".");
+});
+
+/* ---------- Undo ---------- */
+
+let undoArmed = false;
+function renderUndo() {
+  const u = readUndo(), box = $("#undoBox");
+  box.classList.toggle("hidden", !u); box.classList.toggle("flex", !!u);
+  if (!u) return;
+  box.innerHTML = `<div><p class="font-semibold">Safety copy from ${esc(fmt(u.created))}</p>
+      <p class="text-sm">We saved this just before your last restore. Undo to put everything back the way it was.</p></div>
+    <div class="flex flex-wrap items-center gap-4"><button id="undoBtn" type="button" class="btn">${undoArmed ? "Click again to undo" : "Undo last restore"}</button>
+      <button id="discardBtn" type="button" class="link text-sm">Discard safety copy</button></div>`;
+}
+$("#undoBox").addEventListener("click", (e) => {
+  const u = readUndo(); if (!u) return;
+  if (e.target.id === "discardBtn") { localStorage.removeItem(UNDO_KEY); undoArmed = false; renderAll(); toast("Safety copy discarded."); }
+  if (e.target.id === "undoBtn") {
+    if (!undoArmed) { undoArmed = true; renderUndo(); return; }
+    undoArmed = false; putBack(u.data); localStorage.removeItem(UNDO_KEY); renderAll(); toast("Restore undone.");
+  }
+});
+
+function renderAll() { renderStatus(); renderInclude(); renderUndo(); }
+renderAll();
+</script>
+</body>
+</html>
