@@ -29,7 +29,11 @@ async function bootstrap() {
     .map((url) => url.trim())
     .filter(Boolean);
 
-  app.enableCors({ origin: frontendUrls, credentials: true });
+  app.enableCors({
+    origin: frontendUrls,
+    credentials: true,
+    exposedHeaders: ['Content-Disposition'],
+  });
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Final Year Project API')
