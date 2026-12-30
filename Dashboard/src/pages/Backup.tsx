@@ -13,7 +13,13 @@ const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
 const FALLBACK_BACKUP_FILENAME = 'tvashta-backup.json'
 const MAX_BACKUP_FILE_SIZE_BYTES = 10 * 1024 * 1024
 
-const INCLUDED = [
+type IncludedPart = {
+  id: 'pages' | 'content' | 'navbar'
+  name: string
+  detail: string
+}
+
+const INCLUDED: IncludedPart[] = [
   { id: 'pages', name: 'Pages', detail: 'All pages and their page elements' },
   {
     id: 'content',
@@ -72,6 +78,14 @@ const Backup = () => {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
+  const counts = status?.counts
+  const countText = counts
+    ? {
+        pages: `Total: ${counts.pages}`,
+        content: `Types: ${counts.contentTypes} · Entries: ${counts.contentEntries}`,
+        navbar: `Items: ${counts.navbarItems}`,
+      }
+    : null
   const lastBackup = loading
     ? 'Loading...'
     : formatLastBackup(status?.lastBackupAt ?? null)
@@ -219,7 +233,18 @@ const Backup = () => {
                     className="mt-2 h-2.5 w-2.5 shrink-0 rotate-45 bg-ink"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="block font-semibold">{part.name}</span>
+                    <span className="block font-semibold">
+                      {part.name}
+                      {countText ? (
+                        <span className="ml-2 text-xs font-semibold text-ink/65">
+                          {countText[part.id]}
+                        </span>
+                      ) : (
+                        <span className="ml-2 text-xs font-normal text-ink/55">
+                          {loading ? 'Loading counts...' : 'Counts unavailable'}
+                        </span>
+                      )}
+                    </span>
                     <span className="text-sm">{part.detail}</span>
                   </div>
                 </li>
