@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Headless CMS content module with content types, custom fields, entries, taxonomy support and public content endpoints.
 - Dashboard content manager for creating content types, editing fields and managing entries.
 - Image upload module with compression and storage support.
-- Static backup and restore page in the dashboard.
+- Dashboard backup and restore page connected to the backend, with live page/content/navbar counts, backup download, restore upload and a custom confirmation modal.
 - Backend backup and restore module with authenticated download, status and restore endpoints, `lastBackupAt` tracking, 10 MB file upload limit and full owner-data replacement on restore.
 - Backup and restore guide in `Backend/src/module/backup/docs/BACKUP.md`.
 - Shared dashboard footer across admin pages.
