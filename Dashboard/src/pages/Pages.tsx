@@ -4,6 +4,7 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import PageCardMenu from '../components/Pages/PageCardMenu.tsx'
 import PageDetailsModal from '../components/Pages/PageDetailsModal.tsx'
+import Footer from '../components/shared/Footer.tsx'
 import Mandala from '../components/shared/Mandala.tsx'
 import Sidebar from '../components/shared/Sidebar.tsx'
 import useGetAllPages from '../hooks/useGetAllPages'
@@ -116,7 +117,7 @@ const Pages = () => {
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:flex-row">
       <Sidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
+      <main className="flex min-w-0 flex-1 flex-col px-6 pt-8 pb-2 sm:px-10 lg:pt-12 lg:pb-2">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="font-display text-5xl leading-tight sm:text-6xl">
@@ -197,6 +198,8 @@ const Pages = () => {
             ))}
           </ul>
         )}
+
+        <Footer />
       </main>
 
       {creating ? (

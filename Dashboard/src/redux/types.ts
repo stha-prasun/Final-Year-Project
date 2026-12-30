@@ -166,3 +166,19 @@ export type Navbar = {
   accent: string
   items: NavbarItem[]
 }
+
+export type BackupCounts = {
+  pages: number
+  contentTypes: number
+  contentEntries: number
+  navbarItems: number
+}
+
+export type BackupStatus = {
+  lastBackupAt: string | null
+  counts: BackupCounts
+}
+
+export type BackupRestoreSummary = BackupCounts & {
+  restoredAt: string
+}

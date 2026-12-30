@@ -7,6 +7,7 @@ import { NavbarModule } from './module/navbar/api/navbar.module.js';
 import { PageModule } from './module/page/api/page.module.js';
 import { ContentModule } from './module/cms/api/content.module.js';
 import { UploadModule } from './module/upload/api/upload.module.js';
+import { BackupModule } from './module/backup/api/backup.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { UploadModule } from './module/upload/api/upload.module.js';
     PageModule,
     ContentModule,
     UploadModule,
+    BackupModule,
   ],
 })
 export class AppModule {}

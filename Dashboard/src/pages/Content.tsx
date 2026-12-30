@@ -12,6 +12,7 @@ import type {
   SaveEntryInput,
   SaveEntryResult,
 } from '../components/Content/types.ts'
+import Footer from '../components/shared/Footer.tsx'
 import Mandala from '../components/shared/Mandala.tsx'
 import Sidebar from '../components/shared/Sidebar.tsx'
 import type { ContentEntry, ContentType } from '../redux/types'
@@ -320,7 +321,7 @@ const Content = () => {
     <div className="flex min-h-screen flex-col bg-sage font-hind text-ink antialiased lg:flex-row">
       <Sidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-12">
+      <main className="flex min-w-0 flex-1 flex-col px-6 pt-8 pb-2 sm:px-10 lg:pt-12 lg:pb-2">
         {editorSeed && selectedType ? (
           <ContentEntryEditor
             key={editorSeed.key}
@@ -452,6 +453,8 @@ const Content = () => {
             </div>
           </>
         )}
+
+        <Footer />
       </main>
     </div>
   )

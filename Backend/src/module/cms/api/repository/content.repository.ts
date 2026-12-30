@@ -256,10 +256,7 @@ export class ContentRepository implements ContentRepositoryContract {
       slug: field.slug,
       type: field.type,
       required: field.required,
-      options:
-        field.options === null
-          ? Prisma.DbNull
-          : (field.options as Prisma.InputJsonValue),
+      options: field.options ?? Prisma.DbNull,
       sortOrder: field.sortOrder,
     };
   }
