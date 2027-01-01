@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backend backup and restore module with authenticated download, status and restore endpoints, `lastBackupAt` tracking, 10 MB file upload limit and full owner-data replacement on restore.
 - Backup and restore guide in `Backend/src/module/backup/docs/BACKUP.md`.
 - Shared dashboard footer across admin pages.
+- Dashboard custom domain page for connecting, changing and disconnecting a site domain.
 - `class-validator`, `class-transformer` and `@nestjs/swagger` dependencies.
 
 ### Changed
@@ -51,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard sidebar cleaned up by removing Components and Media links.
 - Active sidebar item no longer shows a diamond indicator.
 - Dashboard document title set to Tvashta.
+- Login endpoint sends its response manually with an explicit `200` status.
 
 ### Removed
 
