@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Res } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import {
@@ -23,10 +23,7 @@ export class AuthController {
 
   @ApiLogin()
   @Post('login')
-  async login(
-    @Body() dto: LoginDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async login(@Body() dto: LoginDto, @Res() res: Response): Promise<void> {
     const { accessToken, user } = await this.authService.login(
       dto.email,
       dto.password,
@@ -35,16 +32,15 @@ export class AuthController {
     res.cookie(ACCESS_TOKEN_COOKIE, accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
       maxAge: ACCESS_TOKEN_TTL_MS,
       path: '/',
     });
 
-    return {
+    res.status(HttpStatus.OK).json({
       success: true,
       message: AUTH_MESSAGES.LOGIN_SUCCESS,
       loggedInUser: user,
-    };
+    });
   }
 
   @ApiRegister()

@@ -121,7 +121,7 @@ Rules (enforced by the controller using the common helpers):
 - Lookup → compare → sign → map. Never log the password or token.
 
 ### 10. `auth.controller.ts`
-- `POST /auth/login`, `@Res({ passthrough: true }) res`.
+- `POST /auth/login`, `@Res() res` with a manual `res.status(HttpStatus.OK).json(...)` response.
 - Normalize: `email = normalizeEmail(body.email)`, `password = body.password`.
 - Validate with `isNonEmptyString` / `isEmail`; on failure throw `BadRequestException` with field errors.
 - Build the plain `const dto: LoginDto = { email, password };`.
