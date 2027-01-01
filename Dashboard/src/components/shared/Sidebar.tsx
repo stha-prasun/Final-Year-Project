@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { label: 'Navbar', to: '/navbar' },
   { label: 'Content', to: '/content', matches: ['/content'] },
   { label: 'Backup', to: '/backup' },
+  { label: 'Domain', to: '/domain' },
   { label: 'Settings' },
 ]
 
