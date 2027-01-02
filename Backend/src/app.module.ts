@@ -8,6 +8,7 @@ import { PageModule } from './module/page/api/page.module.js';
 import { ContentModule } from './module/cms/api/content.module.js';
 import { UploadModule } from './module/upload/api/upload.module.js';
 import { BackupModule } from './module/backup/api/backup.module.js';
+import { DomainModule } from './module/domain/api/domain.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { BackupModule } from './module/backup/api/backup.module.js';
     ContentModule,
     UploadModule,
     BackupModule,
+    DomainModule,
   ],
 })
 export class AppModule {}
