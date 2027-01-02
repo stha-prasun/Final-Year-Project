@@ -1,0 +1,4 @@
+# Only simulated user domains, e.g. http://examplesite.local
+http://*.localhost, http://*.local {
+    reverse_proxy host.docker.internal:5173
+}
