@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backup and restore guide in `Backend/src/module/backup/docs/BACKUP.md`.
 - Shared dashboard footer across admin pages.
 - Dashboard custom domain page for connecting, changing and disconnecting a site domain.
+- Backend custom domain module with authenticated `GET`, `PUT` and `DELETE` endpoints under `/api/v1/domain`, hostname normalization and a `Domain` Prisma model with migration.
+- Caddy service in Docker Compose with a wildcard `Caddyfile` that routes `*.localhost` and `*.local` hosts to the published-site renderer.
 - `class-validator`, `class-transformer` and `@nestjs/swagger` dependencies.
 
 ### Changed
