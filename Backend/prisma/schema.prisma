@@ -26,6 +26,7 @@ model User {
   pages               Page[]
   navbar              Navbar?
   contentTypes        ContentType[]
+  domain              Domain?
 
   @@map("users")
 }
@@ -223,4 +224,15 @@ model ContentEntry {
   @@unique([contentTypeId, slug])
   @@index([contentTypeId, status])
   @@map("content_entries")
+}
+
+model Domain {
+  id        String   @id @default(uuid())
+  ownerId   String   @unique
+  hostname  String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("domains")
 }
